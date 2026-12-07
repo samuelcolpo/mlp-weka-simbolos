@@ -54,7 +54,8 @@ Partimos da configuração A e mudamos **um parâmetro por vez**, para atribuir 
 | --- | --- |
 | [`dados/simbolos_ui_12x12_180.arff`](dados/simbolos_ui_12x12_180.arff) | Dataset com as 180 instâncias |
 | [`resultados/configuracao-J-percentage-split-66.txt`](resultados/configuracao-J-percentage-split-66.txt) | Log do Weka da configuração J no percentage split: pesos da rede, métricas por classe e matriz de confusão |
-| [`docs/relatorio-mlp-weka.pdf`](docs/relatorio-mlp-weka.pdf) | Relatório acadêmico completo, com fundamentação, metodologia e análise dos resultados |
+| [`docs/relatorio-mlp-weka.pdf`](docs/relatorio-mlp-weka.pdf) | Relatório acadêmico completo no modelo de artigos da SBC, com fundamentação, metodologia e análise dos resultados |
+| [`docs/relatorio-sbc/`](docs/relatorio-sbc/) | Fonte do relatório (HTML e figuras), para editar e gerar o PDF de novo |
 | [`docs/slides-mlp-weka.pdf`](docs/slides-mlp-weka.pdf) | Slides da apresentação |
 
 ## Como reproduzir no Weka

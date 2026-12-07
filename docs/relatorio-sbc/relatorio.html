@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Reconhecimento de símbolos de interface gráfica com redes neurais MLP no Weka</title>
+<style>
+  /* Formatação do modelo de artigos da SBC */
+  @page { size: A4; margin: 3.5cm 3cm 2.5cm 3cm; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.15; color: #000; text-align: justify; hyphens: auto; }
+
+  h1.titulo { font-family: Arial, Helvetica, sans-serif; font-size: 16pt; font-weight: bold; text-align: center; margin: 0 0 18pt; line-height: 1.2; }
+  .autores { text-align: center; font-weight: bold; margin: 0 0 12pt; }
+  .afiliacao { text-align: center; margin: 0 0 18pt; }
+
+  p.resumo { font-style: italic; margin: 0 0.8cm 12pt; text-indent: 0; }
+  .resumo b { font-style: italic; }
+
+  h2 { font-size: 13pt; font-weight: bold; margin: 12pt 0 0; text-align: left; page-break-after: avoid; break-after: avoid; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 12pt 0 0; text-align: left; page-break-after: avoid; break-after: avoid; }
+  p { margin: 6pt 0 0; text-indent: 1.27cm; orphans: 3; widows: 3; }
+  h2 + p, h3 + p { text-indent: 0; }
+  ol, ul { margin: 6pt 0 0; padding-left: 1.27cm; }
+  li { margin: 2pt 0 0; }
+  .eq { text-align: center; margin: 6pt 0 0; font-style: italic; text-indent: 0; }
+  em.t { font-style: italic; }
+
+  .fig { margin: 12pt 0 0; text-align: center; page-break-inside: avoid; break-inside: avoid; }
+  .fig img { max-width: 100%; }
+  .legenda { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; font-weight: bold; text-align: center; margin: 6pt 0 0; text-indent: 0; }
+  .tab { margin: 12pt 0 0; page-break-inside: avoid; break-inside: avoid; }
+  .tab .legenda { margin: 0 0 6pt; }
+  table { border-collapse: collapse; margin: 0 auto; font-size: 10pt; line-height: 1.2; text-align: left; }
+  th, td { padding: 2pt 6pt; vertical-align: top; }
+  thead th { border-top: 1px solid #000; border-bottom: 1px solid #000; font-weight: bold; }
+  tbody tr:last-child td { border-bottom: 1px solid #000; }
+  td.n, th.n { text-align: center; }
+  tr.destaque td { font-weight: bold; }
+  table.cm td, table.cm th { padding: 2pt 5pt; text-align: center; }
+  table.cm td:first-child, table.cm th:first-child { text-align: left; }
+  .nota { font-size: 10pt; text-align: center; margin: 4pt 0 0; text-indent: 0; }
+
+  .refs p { text-indent: -1.27cm; padding-left: 1.27cm; text-align: left; }
+  sub { font-size: 75%; }
+</style>
+</head>
+<body>
+
+<h1 class="titulo">Reconhecimento de símbolos de interface gráfica<br>com redes neurais MLP no Weka</h1>
+
+<div class="autores">Samuel Colpo, Leonardo Almeida, Igor Bless,<br>Marlon Rodrigues, Deivid Nunes</div>
+
+<div class="afiliacao">Curso de Ciência da Computação<br>Universidade Regional Integrada do Alto Uruguai e das Missões (URI)<br>Santo Ângelo – RS – Brasil</div>
+
+<p class="resumo"><b>Abstract.</b> This work aimed to recognize 12 graphical user interface symbols with a multilayer perceptron (MLP) neural network trained in Weka. We built a dataset with 15 instances of each symbol, 180 in total, each one a 12 × 12 matrix with 1 for an active pixel and −1 for the background. Besides the original drawing, it includes variations shifted by up to 1 pixel and with noise of 1 to 3 pixels. We tested 10 network configurations, varying the topology, the learning rate, the momentum and the number of epochs, and evaluated each one on the training set, by 10-fold cross-validation and by a 66% percentage split. In cross-validation, the best configuration was B, with 20 neurons in one hidden layer, which correctly classified 158 of the 180 instances (87.8%). The worst, E, classified 147 (81.7%). On the training set, accuracy stayed close to 100% and did not separate the configurations. Errors concentrated on the up arrow, down arrow and plus classes and on shifts not seen during training. We conclude that the MLP recognizes the symbols well in positions seen during training but only partially generalizes to new positions, and that cross-validation was the most reliable reference for comparing such close configurations.</p>
+
+<p class="resumo"><b>Resumo.</b> Este trabalho teve como objetivo reconhecer 12 símbolos de interface gráfica com uma rede neural perceptron multicamadas (MLP) treinada no Weka. Para isso, construímos um conjunto de dados (dataset) com 15 instâncias de cada símbolo, 180 no total, cada uma numa matriz 12 × 12 com 1 para pixel aceso e −1 para apagado. Além do desenho original, há variações com deslocamento de até 1 pixel e ruído de 1 a 3 pixels. Testamos 10 configurações da rede, variando a topologia, a taxa de aprendizado (learning rate), o momentum e o número de épocas (training time). Cada uma foi avaliada no próprio conjunto de treino (training set), por validação cruzada (cross-validation) com 10 partições e por divisão percentual (percentage split) de 66%. Na validação cruzada, a melhor configuração foi a B, com 20 neurônios em uma camada oculta (hidden layer), que acertou 158 das 180 instâncias (87,8%). A pior, a E, acertou 147 (81,7%), 11 instâncias a menos. No conjunto de treino, os acertos ficaram perto de 100%, entre 176 e 180 das 180 instâncias, e não separaram as configurações. Os erros se concentraram nas classes seta para cima, seta para baixo e mais e em deslocamentos não vistos no treino. Conclui-se que a MLP reconhece bem os símbolos nas posições vistas no treino, mas generaliza só em parte para posições novas. Para comparar configurações tão próximas, a validação cruzada foi a referência mais segura.</p>
+
+<h2>1. Introdução</h2>
+
+<p>Ícones de interface gráfica, como os botões de play, pause e stop de um reprodutor de mídia, são símbolos pequenos e de traço simples, que o usuário reconhece num relance. Para um sistema computacional, identificá-los é um problema clássico de reconhecimento de padrões visuais: a partir dos pixels de uma imagem, decidir a que classe ela pertence. A dificuldade está nas variações, pois o mesmo símbolo pode aparecer um pouco deslocado ou com alguns pixels trocados. O classificador precisa reconhecê-lo mesmo assim, sem confundir símbolos que se parecem entre si.</p>
+
+<p>Entre as abordagens tradicionais para esse tipo de tarefa estão as redes neurais artificiais, e o perceptron multicamadas (multilayer perceptron, MLP) é um de seus modelos clássicos [Haykin 2009]. A MLP organiza neurônios artificiais em camadas ligadas por pesos, que são ajustados a partir de exemplos rotulados. Esse ajuste costuma usar o algoritmo de retropropagação do erro (backpropagation) [Rumelhart et al. 1986]. Como a entrada da rede é um vetor de atributos numéricos, um símbolo desenhado numa matriz de pixels pode ser apresentado a ela diretamente, com um atributo para cada pixel.</p>
+
+<p>Este relatório apresenta o trabalho do grupo na disciplina de Inteligência Artificial, ministrada pelo Prof. Denilson Rodrigues da Silva, que teve como tema o reconhecimento de símbolos de controles de interface e de navegação. O enunciado propõe percorrer as etapas de um projeto com redes neurais em três frentes. A primeira é construir um conjunto de dados (dataset) próprio, com os símbolos desenhados em matrizes de pelo menos 10 × 10 pixels, em que 1 indica pixel aceso e −1, fundo. Esse conjunto deve incluir variações intencionais de posição e de ruído. A segunda é experimentar, no Weka [Witten et al. 2016], diferentes topologias e parâmetros de treino da MLP. A terceira é validar os modelos com três métodos: o próprio conjunto de treino (training set), a validação cruzada (cross-validation) e a divisão percentual (percentage split).</p>
+
+<p>Seguindo essa proposta, desenhamos em matrizes 12 × 12 os 12 símbolos sugeridos no enunciado: play, pause, stop, record, seta para cima, seta para baixo, mais, menos, fechar, confirmar, menu e alto-falante. Para cada um, geramos 15 instâncias: o desenho original e 14 variações com deslocamento, ruído ou ambos. No Weka, treinamos 10 configurações da rede, mudando um parâmetro de cada vez, e avaliamos cada uma pelos três métodos. O enunciado pede ainda a leitura da matriz de confusão do melhor modelo e uma reflexão sobre sobreajuste (overfitting) e subajuste (underfitting), que discutimos junto com a confiabilidade das diferenças entre configurações.</p>
+
+<h3>1.1. Objetivos</h3>
+
+<p>O objetivo geral deste trabalho é construir um conjunto de dados de símbolos de interface gráfica e avaliar, no Weka, redes neurais MLP treinadas para reconhecê-los, comparando diferentes configurações por três métodos de validação. Para alcançá-lo, definimos os seguintes objetivos específicos:</p>
+<ul>
+  <li>construir um conjunto de dados com 12 símbolos em matrizes 12 × 12, com 15 instâncias por símbolo e variações de deslocamento e de ruído;</li>
+  <li>treinar redes MLP no Weka variando o número de camadas ocultas (hidden layers) e de neurônios, a taxa de aprendizado (learning rate), o momentum e o número de épocas (training time);</li>
+  <li>avaliar cada configuração no conjunto de treino, por validação cruzada com 10 partições e por divisão percentual de 66%;</li>
+  <li>identificar a melhor e a pior configuração e analisar, pela matriz de confusão, quais símbolos a rede confunde;</li>
+  <li>discutir os sinais de sobreajuste e de subajuste e as limitações dos resultados.</li>
+</ul>
+
+<p>O restante do relatório está organizado em cinco seções. Na Seção 2, apresentamos a fundamentação teórica, com os conceitos de redes neurais e de validação que usamos. A Seção 3 descreve a metodologia, da construção do conjunto de dados às configurações testadas no Weka, e a Seção 4 apresenta e discute os resultados. Os desafios e as limitações que encontramos ficam na Seção 5, e a conclusão, na Seção 6.</p>
+
+<h2>2. Fundamentação teórica</h2>
+
+<h3>2.1. Redes neurais artificiais e o perceptron multicamadas</h3>
+
+<p>Uma rede neural artificial é formada por unidades simples de processamento, os neurônios, ligadas por conexões com pesos ajustáveis. Cada neurônio multiplica as entradas pelos pesos e soma o resultado a um termo próprio, o bias ou limiar, que desloca o ponto em que ele passa a dar valores altos. Esse total, o potencial de ativação, passa por uma função de ativação, que define a saída do neurônio [Haykin 2009].</p>
+
+<p>Nas nossas redes, os neurônios ocultos e os de saída usam a sigmoide logística, <i>f</i>(<i>v</i>) = 1 / (1 + exp(−<i>v</i>)), que leva qualquer valor de <i>v</i> para o intervalo entre 0 e 1. Por ser derivável, essa função permite calcular o gradiente do erro usado no treino. No log do Weka, esses neurônios aparecem como Sigmoid Node, e o bias, como Threshold.</p>
+
+<p>Uma única camada de neurônios só resolve problemas linearmente separáveis, limitação conhecida do perceptron simples. O perceptron multicamadas (multilayer perceptron, MLP) contorna esse limite organizando os neurônios em camadas sucessivas. A camada de entrada apenas distribui os atributos, ao menos uma camada oculta (hidden layer) os combina de forma não linear, e a camada de saída produz a resposta. Cada neurônio recebe as saídas de todos os neurônios da camada anterior.</p>
+
+<p>Como cada pixel ocupa uma entrada fixa, ligada à camada oculta por pesos próprios, a MLP não tem invariância à translação embutida: o mesmo desenho deslocado em um pixel ativa outras entradas. A rede depende dos exemplos de treino para reconhecer o símbolo em outras posições, e a generalização para posições não vistas tende a ser apenas parcial. As redes convolucionais lidam melhor com deslocamentos porque aplicam os mesmos pesos em todas as posições da imagem [LeCun et al. 1998].</p>
+
+<p>Na nossa rede, a camada de entrada tem 144 neurônios, um por pixel das matrizes 12 × 12 do conjunto de dados (dataset), e a de saída tem 12, um por símbolo. Entre elas, testamos na opção hiddenLayers uma camada oculta de 10 ou de 20 neurônios e, numa das configurações, duas camadas, de 20 e de 10. No treino, o alvo é 1 na saída do símbolo correto e 0 nas demais. Na classificação, o Weka divide as saídas pela soma delas, para que somem 1, e escolhe a classe do neurônio de saída mais ativado.</p>
+
+<p>Com 10 neurônios ocultos, a rede tem 1.440 pesos entre a entrada e a camada oculta, 120 entre esta e a saída e 22 valores de bias, num total de 1.582 parâmetros ajustáveis. Com 20 neurônios ocultos, são 3.152, e com duas camadas ocultas, 3.242. A Figura 1 representa essa arquitetura.</p>
+
+<div class="fig">
+  <img src="figuras/figura1-arquitetura.png" style="width:92%" alt="">
+  <p class="legenda">Figura 1. Arquitetura da rede MLP utilizada</p>
+</div>
+
+<h3>2.2. Treinamento por retropropagação do erro</h3>
+
+<p>Treinar a MLP é uma tarefa supervisionada: para cada exemplo, a rede calcula as saídas camada por camada e as compara com o alvo. A diferença entre saídas e alvos define o erro, em geral medido pela soma dos quadrados dessas diferenças. Para reduzi-lo, o Weka usa a retropropagação do erro (backpropagation) [Rumelhart et al. 1986].</p>
+
+<p>O algoritmo segue o gradiente descendente: cada peso é corrigido no sentido oposto ao gradiente do erro, a direção em que o erro diminui. Nos neurônios de saída, o gradiente vem da comparação direta com o alvo. Os ocultos não têm alvo próprio, e o seu gradiente é obtido a partir do erro propagado de trás para a frente, da saída à entrada, pela regra da cadeia.</p>
+
+<p>A taxa de aprendizado (learning rate) controla o tamanho de cada correção: valores altos aceleram o treino, mas podem fazer o erro oscilar, e valores baixos deixam a descida estável e lenta. O momentum soma à correção atual uma fração da anterior, o que acelera o avanço numa direção constante e amortece as oscilações. Com os dois termos, a correção de um peso <i>w</i> no passo <i>n</i> é dada pela Equação 1, em que <i>η</i> é a taxa de aprendizado e <i>α</i>, o momentum. No MultilayerPerceptron, as opções learningRate e momentum têm padrões de 0,3 e 0,2.</p>
+
+<p class="eq">Δ<i>w</i>(<i>n</i>) = −<i>η</i> · ∂<i>E</i>/∂<i>w</i> + <i>α</i> · Δ<i>w</i>(<i>n</i> − 1)<span style="float:right;font-style:normal">(1)</span></p>
+
+<p>Uma época é uma passagem completa pelos exemplos de treino. No MultilayerPerceptron, os pesos são atualizados após cada exemplo, e o treino dura o número de épocas (training time) da opção trainingTime, cujo padrão é 500. Mais épocas reduzem o erro de treino, mas não garantem melhora em exemplos novos (Seção 2.4).</p>
+
+<p>Antes do treino, cada peso e cada bias recebe um valor aleatório entre −0,05 e 0,05. Valores pequenos evitam a saturação da sigmoide, em que a derivada é quase nula e o aprendizado fica lento. O sorteio depende da semente (opção seed), que também define a ordem dos exemplos, e a mesma semente reproduz o mesmo treino.</p>
+
+<p>Por padrão, o Weka também normaliza os atributos para a faixa de −1 a 1 (opção normalizeAttributes). Os pixels que variam já estão nessa faixa, mas os 32 pixels da borda que valem −1 nas 180 instâncias passam a valer 0. Como a correção de um peso é proporcional à sua entrada, os pesos desses pixels não saem do valor inicial, e a rede, na prática, os ignora.</p>
+
+<h3>2.3. Métodos de validação</h3>
+
+<p>O que interessa num classificador é a generalização, isto é, o acerto em instâncias que não participaram do treino. Cada método de validação define quais instâncias treinam a rede e quais a testam. O enunciado exige três deles, disponíveis na aba Classify do Explorer: o conjunto de treino (training set), na opção Use training set, a validação cruzada (cross-validation) e a divisão percentual (percentage split).</p>
+
+<p>No primeiro, a rede é treinada e testada nas mesmas 180 instâncias. O resultado mostra quanto ela aprendeu dos próprios exemplos e denuncia uma rede incapaz de aprender até o treino. A estimativa, porém, é otimista e não mede generalização: uma rede ajustada demais pode chegar a 100% e errar bastante em dados novos.</p>
+
+<p>Na validação cruzada com 10 partições (folds), as 180 instâncias formam 10 grupos de 18. Em cada rodada, uma rede nova é treinada com 162 instâncias e testada nas 18 restantes, de modo que cada instância é testada uma vez, por uma rede que não a viu. A divisão é estratificada: cada partição mantém a proporção das classes, com 1 ou 2 instâncias de cada símbolo. Essa variante é indicada para escolher entre modelos, porque equilibra viés e variância [Kohavi 1995]. Sua vantagem é que todas as instâncias passam pelo teste, o que reduz a dependência de um único sorteio. Em contrapartida, os conjuntos de treino das 10 rodadas se sobrepõem, e os resultados não são independentes, o que dificulta medir a variabilidade da estimativa.</p>
+
+<p>A terceira opção, a divisão percentual de 66%, embaralha as instâncias, treina uma única rede com 119 delas e a testa nas 61 restantes. Para que haja embaralhamento, a opção Preserve order for % Split precisa ficar desmarcada. Marcada, ela faria do teste as 61 últimas linhas do arquivo, que no nosso conjunto, organizado em blocos por símbolo, cobrem só cinco símbolos. É o método mais simples e rápido, e o mais próximo do uso real da rede.</p>
+
+<p>O risco está no tamanho e no acaso da amostra: com 61 instâncias de teste, cada uma vale cerca de 1,64 ponto percentual, contra 0,56 ponto na validação cruzada. Como a divisão não é estratificada, nosso teste tem de 2 a 7 instâncias por símbolo, e um único erro pesa muito no acerto de uma classe. Com um conjunto tão pequeno, o ideal seria repetir a divisão com outros sorteios.</p>
+
+<p>Ao mantermos a semente padrão do sorteio no Explorer, avaliamos todas as configurações nas mesmas partições, o que torna a comparação pareada. Ainda assim, diferenças pequenas podem vir do acaso. Para algoritmos executados uma única vez, o teste indicado é o de McNemar, que usa a predição de cada instância nos dois classificadores [Dietterich 1998]. A Figura 2 resume a divisão das 180 instâncias em cada método.</p>
+
+<div class="fig">
+  <img src="figuras/figura2-validacao.png" style="width:92%" alt="">
+  <p class="legenda">Figura 2. Divisão das 180 instâncias em cada método de validação</p>
+</div>
+
+<h3>2.4. Métricas de avaliação</h3>
+
+<p>A métrica mais direta é a taxa de acerto, a proporção de instâncias de teste classificadas corretamente (Correctly Classified Instances, no Weka). Como referência, o ZeroR, classificador mais simples do Weka, responde sempre a classe mais frequente no treino [Witten et al. 2016]. Com 15 instâncias de cada símbolo, ele acertaria 15 das 180 instâncias, ou 8,3%.</p>
+
+<p>A estatística kappa mede a concordância entre as respostas do classificador e as classes reais, descontado o acaso [Cohen 1960]. Seu cálculo é <i>κ</i> = (<i>P</i><sub>o</sub> − <i>P</i><sub>e</sub>) / (1 − <i>P</i><sub>e</sub>), em que <i>P</i><sub>o</sub> é a proporção de acertos e <i>P</i><sub>e</sub>, a esperada ao acaso, obtida dos totais de linhas e colunas da matriz de confusão. O valor 1 indica concordância perfeita, e 0, desempenho de acaso. Com classes reais equilibradas, como nas 180 instâncias da validação cruzada, <i>P</i><sub>e</sub> vale 1/12, e um acerto de 87,8% (158 das 180) dá kappa de 0,8667.</p>
+
+<p>O erro absoluto médio (MAE, mean absolute error) e a raiz do erro quadrático médio (RMSE, root mean squared error) comparam as 12 probabilidades dadas pela rede a cada instância com o alvo, 1 na classe real e 0 nas demais. O MAE é a média das diferenças absolutas, e o RMSE, a raiz da média dos quadrados, que pesa mais os erros grandes. Nos dois, o ideal é 0, e, por medirem também a confiança da rede, podem mudar sem que mude o número de acertos.</p>
+
+<p>No bloco Detailed Accuracy By Class, o Weka mostra as métricas de cada classe. A precisão (precision) de um símbolo é a fração de acertos entre as vezes em que a rede o respondeu; a revocação (recall), a fração das instâncias do símbolo que ela reconheceu. A medida F (F-measure) é a média harmônica das duas, <i>F</i> = 2 × <i>P</i> × <i>R</i> / (<i>P</i> + <i>R</i>), e só é alta quando as duas são altas. Se a rede nunca responde um símbolo, a precisão dele exigiria divisão por zero, e o Weka mostra um ponto de interrogação.</p>
+
+<p>A matriz de confusão cruza a classe real, nas linhas, com a classe atribuída pela rede, nas colunas. A diagonal guarda os acertos, e cada célula fora dela é um tipo de erro: na linha da seta para cima e na coluna do mais ficam as setas para cima classificadas como mais. A revocação se lê na linha de cada classe, e a precisão, na coluna.</p>
+
+<p>Comparadas entre os métodos de validação, essas métricas permitem diagnosticar dois problemas clássicos. O sobreajuste (overfitting) ocorre quando a rede se ajusta demais aos exemplos de treino, inclusive a detalhes que não se repetem, e erra mais em dados novos. Os sinais típicos são um acerto no treino bem acima do obtido na validação e um erro de teste que volta a subir com mais épocas. Redes com muitos pesos em relação ao número de exemplos de treino têm mais folga para esse ajuste. No subajuste (underfitting), a rede, simples demais ou pouco treinada, não aprende nem o treino, e o acerto já é baixo no próprio conjunto de treino.</p>
+
+<h2>3. Metodologia</h2>
+
+<p>Esta seção descreve como construímos o conjunto de dados (dataset) e como conduzimos os experimentos no Weka. Primeiro, desenhamos os doze símbolos numa matriz de pixels, geramos variações de cada desenho e gravamos as instâncias num arquivo ARFF. Depois, treinamos redes perceptron multicamadas (MLP) em dez configurações, de A a J, avaliadas pelos três métodos de validação do enunciado.</p>
+
+<h3>3.1. Os símbolos e a escolha da matriz 12 × 12</h3>
+
+<p>Adotamos os doze símbolos sugeridos no enunciado: play, pause, stop, record, seta para cima, seta para baixo, mais, menos, fechar, confirmar, menu e alto-falante. Cada símbolo é uma classe, e a tarefa da rede é dizer a qual delas pertence cada imagem. Desenhamos as formas pixel a pixel, com traços simples, como o triângulo do play e o X do fechar. A Figura 3 mostra os doze desenhos na versão original, sem deslocamento e sem ruído.</p>
+
+<div class="fig">
+  <img src="figuras/figura3-simbolos.png" style="width:100%" alt="">
+  <p class="legenda">Figura 3. Os doze símbolos na versão original</p>
+</div>
+
+<p>Os desenhos variam bastante de tamanho: o stop, um quadrado cheio de 8 × 8, tem 64 pixels acesos, e o menos tem apenas 16. Onze dos doze símbolos cabem nesse quadrado central, nas linhas e colunas 3 a 10. Só o fechar ultrapassa esse limite, pois o X ocupa 9 linhas e 10 colunas.</p>
+
+<p>Pelo enunciado, a matriz de 10 × 10 é o ponto de partida mínimo, e tamanhos maiores são permitidos. Escolhemos 12 × 12 porque os desenhos, de cerca de 8 × 8, ficam com 1 a 2 pixels de margem em cada lado. Essa folga permite deslocar cada símbolo 1 pixel em qualquer direção sem cortar nenhuma parte dele. Em 10 × 10, a margem da maioria cairia para 1 pixel, e o fechar ocuparia a largura inteira. Em 12 × 12, só o fechar encosta na borda depois de deslocado, em 9 das suas 15 instâncias, e mesmo assim sem perder pixels.</p>
+
+<h3>3.2. Representação e arquivo ARFF</h3>
+
+<p>Cada pixel vale 1 quando está aceso e −1 quando está apagado, como pede o enunciado. Para o Weka, cada matriz vira um vetor de 144 valores, lido linha por linha, da esquerda para a direita, nos atributos pixel1 a pixel144. O pixel da linha <i>L</i> e da coluna <i>C</i> corresponde ao atributo de número (<i>L</i> − 1) × 12 + <i>C</i>. Depois dos 144 valores vem o nome do símbolo, que é a classe, como mostra a Figura 4.</p>
+
+<div class="fig">
+  <img src="figuras/figura4-linearizacao.png" style="width:100%" alt="">
+  <p class="legenda">Figura 4. Linearização da matriz nos atributos do ARFF</p>
+</div>
+
+<p>Com a linearização, a rede recebe cada pixel como uma entrada independente, sem saber, por exemplo, que o pixel13 fica logo abaixo do pixel1. Por isso, a MLP não tem invariância à translação embutida, ao contrário das redes convolucionais, cujo compartilhamento de pesos favorece esse tipo de invariância [LeCun et al. 1998]. Para a nossa rede, o mesmo símbolo deslocado de 1 pixel é, em boa parte, outro vetor de entrada, daí a inclusão de versões deslocadas no conjunto (Seção 3.3).</p>
+
+<p>Gravamos as 180 instâncias no arquivo simbolos_ui_12x12_180.arff, no formato de texto lido pelo Weka. A Tabela 1 resume a estrutura do arquivo. As linhas iniciadas por % são comentários, que o Weka ignora e que usamos para anotar cada instância. As instâncias vêm em 12 blocos de 15, na ordem de declaração das classes, o que influenciou a divisão percentual (percentage split) descrita na Seção 3.6.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 1. Estrutura do arquivo ARFF</p>
+  <table>
+    <thead><tr><th>Elemento</th><th>Conteúdo no arquivo</th></tr></thead>
+    <tbody>
+      <tr><td>Relação</td><td>@relation ui_symbols_12x12</td></tr>
+      <tr><td>Atributos</td><td>pixel1 a pixel144, um por pixel</td></tr>
+      <tr><td>Tipo</td><td>Numérico (numeric), com valores 1 ou −1</td></tr>
+      <tr><td>Classe</td><td>Último atributo (class), nominal, com os 12 nomes de símbolo,<br>como seta_cima e alto_falante</td></tr>
+      <tr><td>Instâncias</td><td>180 linhas na seção @data, com 144 valores e o nome do símbolo</td></tr>
+      <tr><td>Comentários</td><td>Cabeçalho com tamanho, codificação e semente do ruído (20261117),<br>e uma linha antes de cada instância, como % play_13 dx=0 dy=-1 ruido=1</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>3.3. Variações: deslocamento e ruído</h3>
+
+<p>Cada símbolo tem 15 instâncias, no limite inferior da faixa de 15 a 20 recomendada no enunciado. As variações são as mesmas para os doze símbolos: a original, 8 deslocamentos de 1 pixel, 3 versões com ruído e 3 que combinam os dois efeitos. A Tabela 2 lista as variações pelo sufixo do nome da instância, com dx positivo para a direita, dy positivo para baixo e o ruído em pixels trocados.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 2. As quinze variações de cada símbolo</p>
+  <table>
+    <thead><tr><th>Variação</th><th class="n">Horizontal (dx)</th><th class="n">Vertical (dy)</th><th class="n">Ruído (pixels)</th></tr></thead>
+    <tbody>
+      <tr><td>_01</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>_02</td><td class="n">0</td><td class="n">−1</td><td class="n">0</td></tr>
+      <tr><td>_03</td><td class="n">0</td><td class="n">+1</td><td class="n">0</td></tr>
+      <tr><td>_04</td><td class="n">−1</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>_05</td><td class="n">+1</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>_06</td><td class="n">−1</td><td class="n">−1</td><td class="n">0</td></tr>
+      <tr><td>_07</td><td class="n">+1</td><td class="n">−1</td><td class="n">0</td></tr>
+      <tr><td>_08</td><td class="n">−1</td><td class="n">+1</td><td class="n">0</td></tr>
+      <tr><td>_09</td><td class="n">+1</td><td class="n">+1</td><td class="n">0</td></tr>
+      <tr><td>_10</td><td class="n">0</td><td class="n">0</td><td class="n">1</td></tr>
+      <tr><td>_11</td><td class="n">0</td><td class="n">0</td><td class="n">2</td></tr>
+      <tr><td>_12</td><td class="n">0</td><td class="n">0</td><td class="n">3</td></tr>
+      <tr><td>_13</td><td class="n">0</td><td class="n">−1</td><td class="n">1</td></tr>
+      <tr><td>_14</td><td class="n">−1</td><td class="n">0</td><td class="n">2</td></tr>
+      <tr><td>_15</td><td class="n">+1</td><td class="n">+1</td><td class="n">3</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Os deslocamentos cobrem as oito direções, inclusive as diagonais, e nenhum corta o desenho. Mesmo pequenos, mudam bastante a entrada: mover um símbolo 1 pixel altera de 4 pixels da matriz, no menos, a 54, no menu. As posições, porém, não se repetem por igual: em cada símbolo, a original aparece em 4 instâncias, as de _02, _04 e _09 em 2, e as de _03, _05, _06, _07 e _08 em apenas uma. Quando uma dessas cinco vai para o teste, o treino fica sem exemplo do símbolo naquela posição, caso que retomamos na Seção 4.</p>
+
+<p>Quanto ao ruído, sorteado com semente fixa, ele troca de 1 a 3 pixels, no máximo 2,1% da matriz, e aparece em 72 instâncias, 24 por nível. Com 1 pixel, apaga um pixel do símbolo; com 2, acende um do fundo e apaga um do símbolo; com 3, acende um e apaga dois. Os pixels acesos ficam sempre colados ao símbolo, sem pontos soltos no fundo, e a maioria dos apagados está no contorno do traço: 81 dos 96, contra 15 no interior.</p>
+
+<p>Cada instância com ruído parte de uma instância sem ruído do mesmo símbolo e na mesma posição, como se vê na Tabela 2. Todas as variações ficaram registradas no próprio ARFF, no comentário que antecede cada linha, o que documenta a intenção de cada uma. A Figura 5 mostra quatro variações do play: a original (_01), a deslocada na diagonal (_09), a que tem ruído de 3 pixels (_12) e a que combina os dois efeitos (_15).</p>
+
+<div class="fig">
+  <img src="figuras/figura5-variacoes.png" style="width:100%" alt="">
+  <p class="legenda">Figura 5. Exemplos de variações do símbolo play</p>
+</div>
+
+<h3>3.4. Configuração da rede no Weka</h3>
+
+<p>Realizamos todos os treinamentos no Explorer, módulo do Weka que carrega os dados, aplica um classificador e avalia o resultado. Usamos o MultilayerPerceptron, que implementa uma MLP com neurônios sigmoides treinada pela retropropagação do erro (backpropagation) com termo de momentum. Variamos o número de neurônios de cada camada oculta (hidden layer), a taxa de aprendizado (learning rate), o momentum e o número de épocas (training time), sempre seguindo os passos abaixo.</p>
+<ol>
+  <li>Abrir o Weka e entrar no Explorer.</li>
+  <li>Na aba Preprocess, abrir o arquivo simbolos_ui_12x12_180.arff com Open file e conferir as 180 instâncias e os 145 atributos.</li>
+  <li>Na aba Classify, clicar em Choose e selecionar functions &gt; MultilayerPerceptron.</li>
+  <li>Clicar no nome do classificador e ajustar hiddenLayers, learningRate, momentum e trainingTime, sem mexer nos demais campos.</li>
+  <li>Em Test options, escolher Use training set, Cross-validation com 10 partições (Folds) ou Percentage split com 66%.</li>
+  <li>Clicar em Start e salvar o texto de saída (o log) com Save result buffer, no menu do botão direito sobre o resultado na Result list.</li>
+</ol>
+
+<p>Os parâmetros de cada execução ficam registrados na linha Scheme do log. Na configuração A, ela é <span style="font-family:'Courier New',monospace;font-size:10pt">weka.classifiers.functions.MultilayerPerceptron -L 0.3 -M 0.2 -N 500 -V 0 -S 0 -E 20 -H 10</span>, em que -H é hiddenLayers, -L é learningRate, -M é momentum e -N é trainingTime. A letra da configuração H não tem relação com a opção -H.</p>
+
+<p>Três ajustes ficaram fixos em todas as configurações. A semente da rede (seed) ficou em 0; ela define os pesos iniciais, sorteados entre −0,05 e 0,05, e a ordem dos exemplos, o que torna cada execução reproduzível. Não separamos um conjunto de validação interno (validationSetSize igual a 0), e a rede sempre treinou todas as épocas, sem parada antecipada. Mantivemos ainda a normalização padrão do Weka, que leva os atributos à faixa de −1 a 1 e não altera os pixels. A exceção são 32 pixels da moldura externa, apagados nas 180 instâncias, que viram 0 e cujos pesos não mudam no treino.</p>
+
+<h3>3.5. Planejamento dos experimentos</h3>
+
+<p>Como a topologia de uma MLP costuma ser definida de forma empírica, planejamos uma série de testes, mudando um parâmetro por vez. A base, a configuração A, usa os padrões do Weka para a taxa de aprendizado (0,3), o momentum (0,2) e as épocas (500). Na camada oculta, porém, tem 10 neurônios, e não os 78 que a opção padrão daria neste problema. Na primeira rodada, B a H mudam um único parâmetro da A: topologia (B e C), taxa de aprendizado (D e E), momentum (F) e épocas (G e H). Assim, cada diferença em relação à A pode ser atribuída ao parâmetro alterado ou ao acaso.</p>
+
+<p>A segunda rodada partiu da melhor topologia da primeira: a B, com 20 neurônios, acertou 158 das 180 instâncias na validação cruzada (cross-validation), 7 a mais que a A. A configuração I repete a B com taxa de aprendizado 0,1, e a J, com 1.000 épocas. Com isso, formamos três pares que diferem só no número de neurônios: A e B, D e I, H e J. A Tabela 3 resume as dez configurações.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 3. Configurações testadas</p>
+  <table>
+    <thead><tr><th>Config.</th><th class="n">Camadas ocultas<br>(neurônios)</th><th class="n">Taxa de<br>aprendizado</th><th class="n">Momentum</th><th class="n">Épocas</th><th>Mudança em relação à A</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td class="n">10</td><td class="n">0,3</td><td class="n">0,2</td><td class="n">500</td><td>Base</td></tr>
+      <tr><td>B</td><td class="n">20</td><td class="n">0,3</td><td class="n">0,2</td><td class="n">500</td><td>20 neurônios</td></tr>
+      <tr><td>C</td><td class="n">20 e 10</td><td class="n">0,3</td><td class="n">0,2</td><td class="n">500</td><td>Duas camadas ocultas</td></tr>
+      <tr><td>D</td><td class="n">10</td><td class="n">0,1</td><td class="n">0,2</td><td class="n">500</td><td>Taxa menor</td></tr>
+      <tr><td>E</td><td class="n">10</td><td class="n">0,5</td><td class="n">0,2</td><td class="n">500</td><td>Taxa maior</td></tr>
+      <tr><td>F</td><td class="n">10</td><td class="n">0,3</td><td class="n">0,5</td><td class="n">500</td><td>Momentum maior</td></tr>
+      <tr><td>G</td><td class="n">10</td><td class="n">0,3</td><td class="n">0,2</td><td class="n">100</td><td>Menos épocas</td></tr>
+      <tr><td>H</td><td class="n">10</td><td class="n">0,3</td><td class="n">0,2</td><td class="n">1.000</td><td>Mais épocas</td></tr>
+      <tr><td>I</td><td class="n">20</td><td class="n">0,1</td><td class="n">0,2</td><td class="n">500</td><td>20 neurônios e taxa menor</td></tr>
+      <tr><td>J</td><td class="n">20</td><td class="n">0,3</td><td class="n">0,2</td><td class="n">1.000</td><td>20 neurônios e mais épocas</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Calculamos também o tamanho das redes: cada neurônio oculto ou de saída tem um peso por entrada e mais um limiar (bias). A rede de 10 neurônios ocultos tem 1.582 pesos (10 × 145 + 12 × 11), a de 20 tem 3.152 (20 × 145 + 12 × 21) e a de duas camadas, 3.242 (20 × 145 + 10 × 21 + 12 × 11). Em cada partição da validação cruzada, porém, a rede treina com só 162 exemplos, o que dá de 9,8 a 20,0 pesos por exemplo. Com tantos parâmetros livres, a rede tem folga para se ajustar a detalhes do treino, ponto que retomamos ao discutir o sobreajuste (overfitting) na Seção 4.</p>
+
+<h3>3.6. Métodos de validação adotados</h3>
+
+<p>Aplicamos às dez configurações os três métodos de validação do enunciado, num total de 30 execuções. No Use training set, a rede é testada no próprio conjunto de treino (training set), o que mostra o ajuste aos exemplos vistos, mas não a generalização. Na validação cruzada com 10 partições, o Weka treina 10 redes, cada uma com 162 instâncias, e testa cada rede nas 18 restantes. Dessa forma, cada instância é testada uma única vez, por uma rede que não a viu.</p>
+
+<p>A validação cruzada do Explorer é estratificada, com 1 ou 2 instâncias de cada símbolo por partição, a forma mais indicada para selecionar modelos. Na divisão percentual, 119 instâncias (66%) foram para o treino e 61 para o teste. Deixamos desmarcada a opção Preserve order for % Split, para que o Weka embaralhasse as instâncias antes do corte. Com a ordem preservada, o teste seria formado pelas 61 últimas linhas, e fechar, confirmar, menu e alto-falante ficariam fora do treino. Com o embaralhamento, o teste teve de 2 a 7 instâncias de cada símbolo.</p>
+
+<p>Em todas as execuções, mantivemos a semente padrão do Explorer para o sorteio das partições, igual a 1, que independe da semente da rede. As dez configurações foram, portanto, avaliadas nas mesmas partições da validação cruzada e nas mesmas 61 instâncias de teste da divisão percentual, numa comparação pareada. Usamos a validação cruzada como referência principal, porque ela testa as 180 instâncias, e não um único sorteio de 61.</p>
+
+<p>Só nas execuções de validação cruzada e de Use training set da configuração J ativamos a listagem das predições (Output predictions), com a resposta da rede para cada instância. Os demais logs trazem o número de acertos, a estatística kappa, as métricas por classe e a matriz de confusão, mas não dizem quais instâncias a rede errou. Como cada configuração rodou uma única vez, com uma só semente, não aplicamos testes como o de McNemar nem fizemos repetições no Experimenter do Weka. Diferenças pequenas entre configurações devem ser lidas com cautela, como discutimos na Seção 4.</p>
+
+<h2>4. Resultados e discussão</h2>
+
+<p>Esta seção apresenta e discute os resultados das dez configurações de rede, de A a J, descritas na Seção 3. Primeiro comparamos as configurações nos três métodos de validação; depois, isolamos o efeito de cada parâmetro alterado, examinamos a melhor e a pior configuração e, por fim, analisamos onde a rede erra. Os acertos, as matrizes de confusão e as métricas por símbolo vêm dos logs gerados na aba Classify do Explorer do Weka, com o classificador MultilayerPerceptron.</p>
+
+<h3>4.1. Visão geral dos resultados</h3>
+
+<p>Cada configuração foi avaliada de três formas. No conjunto de treino (training set), a rede é testada nas mesmas 180 instâncias usadas para ajustar os pesos. Na validação cruzada (cross-validation) com 10 partições, cada instância é testada uma única vez por um modelo que não a usou no treino. Na divisão percentual (percentage split), a rede treina com 119 instâncias (66%) e é testada nas 61 restantes. A Tabela 4 reúne os acertos das dez configurações nos três métodos e o coeficiente kappa da validação cruzada.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 4. Acertos das configurações nos três métodos de validação</p>
+  <table>
+    <thead><tr><th>Config.</th><th class="n">Treino<br>(de 180)</th><th class="n">Validação cruzada<br>(de 180)</th><th class="n">Divisão percentual<br>(de 61)</th><th class="n">Kappa da<br>validação cruzada</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td class="n">180 (100%)</td><td class="n">151 (83,9%)</td><td class="n">50 (82,0%)</td><td class="n">0,8242</td></tr>
+      <tr class="destaque"><td>B</td><td class="n">176 (97,8%)</td><td class="n">158 (87,8%)</td><td class="n">52 (85,2%)</td><td class="n">0,8667</td></tr>
+      <tr><td>C</td><td class="n">180 (100%)</td><td class="n">156 (86,7%)</td><td class="n">46 (75,4%)</td><td class="n">0,8545</td></tr>
+      <tr><td>D</td><td class="n">180 (100%)</td><td class="n">149 (82,8%)</td><td class="n">54 (88,5%)</td><td class="n">0,8121</td></tr>
+      <tr><td>E</td><td class="n">180 (100%)</td><td class="n">147 (81,7%)</td><td class="n">51 (83,6%)</td><td class="n">0,8000</td></tr>
+      <tr><td>F</td><td class="n">180 (100%)</td><td class="n">148 (82,2%)</td><td class="n">47 (77,0%)</td><td class="n">0,8061</td></tr>
+      <tr><td>G</td><td class="n">180 (100%)</td><td class="n">150 (83,3%)</td><td class="n">50 (82,0%)</td><td class="n">0,8182</td></tr>
+      <tr><td>H</td><td class="n">180 (100%)</td><td class="n">150 (83,3%)</td><td class="n">50 (82,0%)</td><td class="n">0,8182</td></tr>
+      <tr><td>I</td><td class="n">180 (100%)</td><td class="n">153 (85,0%)</td><td class="n">52 (85,2%)</td><td class="n">0,8364</td></tr>
+      <tr><td>J</td><td class="n">176 (97,8%)</td><td class="n">157 (87,2%)</td><td class="n">52 (85,2%)</td><td class="n">0,8606</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>O conjunto de treino quase não separa as configurações. Oito das dez acertam as 180 instâncias, e só B e J ficam abaixo, com 176 (97,8%), porque erram as mesmas quatro instâncias do menu, caso que retomamos na Seção 4.4. Mesmo assim, B e J são as duas melhores na validação cruzada. Isso é esperado, pois o acerto no treino mede o ajuste aos exemplos já vistos, e não a capacidade de reconhecer exemplos novos.</p>
+
+<p>Na validação cruzada, a B lidera com 158 acertos em 180 (87,8%) e a E fica por último, com 147 (81,7%), 11 instâncias atrás. Entre configurações vizinhas nessa ordem, porém, várias diferenças são de apenas 1 a 3 instâncias. A J (157) fica 1 instância atrás da B, e a C (156), 2. Na parte de baixo, D (149) e F (148) ficam a 2 e a 1 instância da E, e G e H (150), a 1 da A (151). Por isso, consideramos B e J praticamente empatadas. O kappa, que desconta o acerto esperado por acaso, segue a mesma ordem, de 0,8000 na E a 0,8667 na B, porque as classes são balanceadas.</p>
+
+<p>A divisão percentual produz outra ordem: a D, oitava na validação cruzada, é a primeira, com 54 de 61 acertos, e a C, terceira, fica em último, com 46. Uma explicação provável é o tamanho desse teste: são só 61 instâncias, de 2 a 7 por símbolo, e cada uma vale 1,64 ponto percentual, contra 0,56 na validação cruzada. Por isso, adotamos a validação cruzada como referência no restante da seção.</p>
+
+<h3>4.2. Influência de cada parâmetro</h3>
+
+<p>Planejamos os experimentos para mudar um parâmetro por vez entre a topologia da camada oculta (hidden layer), a taxa de aprendizado (learning rate), o momentum e o número de épocas (training time). As configurações B a H partem da A, e I e J partem da B. Como todas as execuções usaram o mesmo sorteio de partições do Explorer, cada comparação é feita sobre as mesmas instâncias de teste. A Tabela 5 mostra o efeito de cada alteração na validação cruzada.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 5. Efeito de cada alteração na validação cruzada</p>
+  <table>
+    <thead><tr><th>Alteração</th><th class="n">Comparação<br>(acertos)</th><th class="n">Diferença<br>(instâncias)</th></tr></thead>
+    <tbody>
+      <tr><td>Topologia: 20 neurônios em vez de 10</td><td class="n">A (151) → B (158)</td><td class="n">+7</td></tr>
+      <tr><td>Topologia: duas camadas ocultas, de 20 e 10 neurônios</td><td class="n">A (151) → C (156)</td><td class="n">+5</td></tr>
+      <tr><td>Taxa de aprendizado: 0,1 em vez de 0,3</td><td class="n">A (151) → D (149)</td><td class="n">−2</td></tr>
+      <tr><td>Taxa de aprendizado: 0,5 em vez de 0,3</td><td class="n">A (151) → E (147)</td><td class="n">−4</td></tr>
+      <tr><td>Momentum: 0,5 em vez de 0,2</td><td class="n">A (151) → F (148)</td><td class="n">−3</td></tr>
+      <tr><td>Épocas: 100 em vez de 500</td><td class="n">A (151) → G (150)</td><td class="n">−1</td></tr>
+      <tr><td>Épocas: 1.000 em vez de 500</td><td class="n">A (151) → H (150)</td><td class="n">−1</td></tr>
+      <tr><td>Taxa de aprendizado: 0,1 em vez de 0,3, com 20 neurônios</td><td class="n">B (158) → I (153)</td><td class="n">−5</td></tr>
+      <tr><td>Épocas: 1.000 em vez de 500, com 20 neurônios</td><td class="n">B (158) → J (157)</td><td class="n">−1</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>A topologia foi a alteração com as maiores diferenças: 20 neurônios renderam 7 acertos a mais que 10, e duas camadas ocultas renderam 5. A taxa de aprendizado de 0,3 superou as alternativas testadas, por 2 a 5 instâncias, tanto com 10 quanto com 20 neurônios. O momentum, alterado uma única vez, de 0,2 para 0,5, custou 3 instâncias. Já o número de épocas quase não pesou: com 100, 500 e 1.000 épocas (G, A e H), a validação cruzada deu 150, 151 e 150 acertos. Existe uma diferença clara entre treino e teste, mas treinar por mais tempo não piorou o teste, o que indica que essa diferença não vem do excesso de épocas.</p>
+
+<p>Observa-se ainda uma tendência nos três pares de configurações que diferem apenas no número de neurônios. Em todos eles, 20 neurônios acertaram mais que 10: +7 instâncias de A para B, +4 de D para I e +7 de H para J. O resultado é sugestivo, mas não conclusivo: a retropropagação do erro (backpropagation) parte de pesos iniciais aleatórios, e cada configuração foi treinada com uma única semente. Na divisão percentual, a tendência não se confirma (+2, −2 e +2).</p>
+
+<p>Como ordem de grandeza, o erro-padrão de uma taxa de acerto perto de 85% em 180 instâncias é de cerca de 2,7 pontos percentuais, ou 4,8 instâncias. Quase todas as diferenças da Tabela 5 ficam perto ou abaixo desse valor. Esse número, contudo, mede a oscilação de uma única taxa, e não a diferença entre duas configurações avaliadas nas mesmas instâncias. Com uma só semente, as diferenças pequenas não podem ser testadas. Para isso, seria preciso aplicar o teste de McNemar, que compara dois classificadores instância por instância, ou repetir a validação cruzada com várias sementes no Experimenter do Weka [Dietterich 1998].</p>
+
+<h3>4.3. Melhor e pior configuração</h3>
+
+<p>Adotamos como critério de escolha o maior e o menor acerto na validação cruzada. A melhor configuração é a B, com uma camada oculta de 20 neurônios, taxa de aprendizado 0,3, momentum 0,2 e 500 épocas, que acertou 158 das 180 instâncias (87,8%). A pior é a E, que difere da A apenas pela taxa de aprendizado de 0,5 e acertou 147 (81,7%). O critério serve para escolher quais resultados examinar em detalhe e não prova a superioridade da B, já que a J ficou a 1 instância dela. A Tabela 6 apresenta a matriz de confusão da B, em que cada linha é o símbolo real e cada coluna, a resposta da rede.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 6. Matriz de confusão da configuração B na validação cruzada</p>
+  <table class="cm">
+    <thead><tr><th>Classe real</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th><th>h</th><th>i</th><th>j</th><th>k</th><th>l</th></tr></thead>
+    <tbody>
+      <tr><td>a (play)</td><td><b>12</b></td><td>2</td><td>–</td><td>–</td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>b (pause)</td><td>–</td><td><b>15</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>c (stop)</td><td>–</td><td>–</td><td><b>15</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>d (record)</td><td>–</td><td>–</td><td>–</td><td><b>15</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>e (seta para cima)</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>10</b></td><td>2</td><td>2</td><td>–</td><td>–</td><td>–</td><td>1</td><td>–</td></tr>
+      <tr><td>f (seta para baixo)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>12</b></td><td>2</td><td>–</td><td>–</td><td>1</td><td>–</td><td>–</td></tr>
+      <tr><td>g (mais)</td><td>1</td><td>–</td><td>–</td><td>–</td><td>2</td><td>–</td><td><b>12</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>h (menos)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>15</b></td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>i (fechar)</td><td>2</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>12</b></td><td>–</td><td>–</td><td>1</td></tr>
+      <tr><td>j (confirmar)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>1</td><td>–</td><td><b>14</b></td><td>–</td><td>–</td></tr>
+      <tr><td>k (menu)</td><td>1</td><td>–</td><td>–</td><td>–</td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>12</b></td><td>1</td></tr>
+      <tr><td>l (alto-falante)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>14</b></td></tr>
+    </tbody>
+  </table>
+  <p class="nota">a = play, b = pause, c = stop, d = record, e = seta para cima, f = seta para baixo, g = mais,<br>h = menos, i = fechar, j = confirmar, k = menu, l = alto-falante.</p>
+</div>
+
+<p>No total, a B errou 22 instâncias, e pause, stop, record e menos foram reconhecidos sem nenhum erro. A Tabela 7 traz três métricas por símbolo. A precisão (precision) é a fração de respostas corretas entre as vezes em que a rede indicou o símbolo. A revocação (recall) é a fração das 15 instâncias do símbolo que foram acertadas, e a F-measure combina as duas num único valor.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 7. Precisão, revocação e F-measure por símbolo na configuração B</p>
+  <table>
+    <thead><tr><th>Símbolo</th><th class="n">Precisão</th><th class="n">Revocação</th><th class="n">F-measure</th></tr></thead>
+    <tbody>
+      <tr><td>play</td><td class="n">0,750</td><td class="n">0,800</td><td class="n">0,774</td></tr>
+      <tr><td>pause</td><td class="n">0,882</td><td class="n">1,000</td><td class="n">0,938</td></tr>
+      <tr><td>stop</td><td class="n">1,000</td><td class="n">1,000</td><td class="n">1,000</td></tr>
+      <tr><td>record</td><td class="n">1,000</td><td class="n">1,000</td><td class="n">1,000</td></tr>
+      <tr><td>seta para cima</td><td class="n">0,714</td><td class="n">0,667</td><td class="n">0,690</td></tr>
+      <tr><td>seta para baixo</td><td class="n">0,800</td><td class="n">0,800</td><td class="n">0,800</td></tr>
+      <tr><td>mais</td><td class="n">0,750</td><td class="n">0,800</td><td class="n">0,774</td></tr>
+      <tr><td>menos</td><td class="n">0,938</td><td class="n">1,000</td><td class="n">0,968</td></tr>
+      <tr><td>fechar</td><td class="n">1,000</td><td class="n">0,800</td><td class="n">0,889</td></tr>
+      <tr><td>confirmar</td><td class="n">0,933</td><td class="n">0,933</td><td class="n">0,933</td></tr>
+      <tr><td>menu</td><td class="n">0,923</td><td class="n">0,800</td><td class="n">0,857</td></tr>
+      <tr><td>alto-falante</td><td class="n">0,875</td><td class="n">0,933</td><td class="n">0,903</td></tr>
+      <tr class="destaque"><td>Média ponderada</td><td class="n">0,880</td><td class="n">0,878</td><td class="n">0,877</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>A seta para cima é o ponto mais fraco, com 10 acertos em 15 e a menor F-measure (0,690). Stop e record chegam a 1,000 nas três métricas, enquanto o fechar tem precisão 1,000 e revocação 0,800: a rede errou 3 das suas instâncias, mas sempre que respondeu fechar estava certa. De modo geral, os erros da B se concentram em poucos pares. Dos 22, 8 ficam dentro do trio seta para cima, seta para baixo e mais, em quatro trocas que ocorreram duas vezes cada. Fora do trio, play foi confundido com pause 2 vezes e fechar com play outras 2, e os 10 erros restantes aparecem uma vez cada.</p>
+
+<p>Uma explicação provável para o trio é a haste vertical de 2 colunas que os três símbolos compartilham no centro da matriz. O que os distingue é só a ponta da seta, em cima ou embaixo, ou a barra horizontal do mais. Em pixels, o mais e cada uma das setas formam os dois pares de classes mais próximos do conjunto de dados (dataset). A menor distância entre instâncias é de 8 pixels entre mais e seta para cima e de 9 entre mais e seta para baixo.</p>
+
+<p>Essa explicação, porém, não cobre tudo. Stop e record se parecem ainda mais: o record cabe inteiro dentro do stop, e os dois desenhos originais diferem em só 12 pixels, contra 14 entre o mais e cada seta. Apesar disso, a B nunca os confundiu. As trocas de play por pause e de fechar por play também não envolvem desenhos tão próximos. Na J, que repete essas duas trocas, as predições individuais (Seção 4.4) mostram que os quatro casos são deslocamentos diagonais em posições que o treino da partição não tinha para aquele símbolo. Isso sugere que, nesses casos, a posição pesou mais que a semelhança entre os desenhos.</p>
+
+<p>Já a configuração E errou 33 instâncias, 11 a mais que a B. Como ela difere da B no número de neurônios e na taxa de aprendizado, a comparação entre as duas não indica qual desses fatores causou os erros a mais. A Tabela 8 mostra a matriz de confusão da E.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 8. Matriz de confusão da configuração E na validação cruzada</p>
+  <table class="cm">
+    <thead><tr><th>Classe real</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th><th>h</th><th>i</th><th>j</th><th>k</th><th>l</th></tr></thead>
+    <tbody>
+      <tr><td>a (play)</td><td><b>12</b></td><td>2</td><td>–</td><td>–</td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>b (pause)</td><td>–</td><td><b>14</b></td><td>–</td><td>–</td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>c (stop)</td><td>–</td><td>–</td><td><b>14</b></td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>d (record)</td><td>–</td><td>–</td><td>1</td><td><b>14</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>e (seta para cima)</td><td>2</td><td>–</td><td>–</td><td>–</td><td><b>10</b></td><td>2</td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>f (seta para baixo)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>3</td><td><b>9</b></td><td>3</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>g (mais)</td><td>1</td><td>–</td><td>–</td><td>–</td><td>3</td><td>1</td><td><b>10</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>h (menos)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>1</td><td><b>14</b></td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>i (fechar)</td><td>2</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>13</b></td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>j (confirmar)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>1</td><td>–</td><td>–</td><td>1</td><td>–</td><td><b>13</b></td><td>–</td><td>–</td></tr>
+      <tr><td>k (menu)</td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>2</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>12</b></td><td>–</td></tr>
+      <tr><td>l (alto-falante)</td><td>2</td><td>–</td><td>–</td><td>–</td><td>–</td><td>1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>12</b></td></tr>
+    </tbody>
+  </table>
+  <p class="nota">Mesma legenda da Tabela 6.</p>
+</div>
+
+<p>Na E, a maior perda também está no trio. A seta para baixo acertou só 9 de 15 instâncias, com 3 respostas seta para cima e 3 respostas mais, e o mais caiu para 10 de 15. Somadas, as trocas dentro do trio subiram de 8 na B para 13 na E. Ao contrário da B, a E trocou stop e record, uma vez em cada sentido. Ela também respondeu play 20 vezes, 8 delas por engano, e a precisão desse símbolo caiu de 0,750 para 0,600.</p>
+
+<h3>4.4. Análise dos erros</h3>
+
+<p>Para saber se a concentração de erros da B se repete, somamos os erros de cada símbolo nas validações cruzadas das dez configurações, que testaram cada símbolo 150 vezes. A Figura 6 mostra o resultado: dos 281 erros, o trio seta para cima, seta para baixo e mais responde por 146, ou 52%, e 120 desses 146 são trocas entre os próprios três. No outro extremo, stop, record e menos quase não erram.</p>
+
+<div class="fig">
+  <img src="figuras/figura6-erros.png" style="width:82%" alt="">
+  <p class="legenda">Figura 6. Erros por símbolo somados nas validações cruzadas das dez configurações</p>
+</div>
+
+<p>Somar erros, no entanto, não mostra quais instâncias foram erradas. A predição de cada instância só aparece nos logs de validação cruzada e de treino da J, configuração praticamente empatada com a B (157 contra 158 acertos). Localizamos cada instância testada no arquivo ARFF pelos seus 144 pixels e usamos os comentários do arquivo, que registram o deslocamento e o ruído de cada linha, para montar a Tabela 9.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 9. Erros da configuração J por tipo de variação na validação cruzada</p>
+  <table>
+    <thead><tr><th>Tipo de variação</th><th class="n">Instâncias testadas</th><th class="n">Erros</th><th class="n">Taxa de erro</th></tr></thead>
+    <tbody>
+      <tr><td>Original</td><td class="n">12</td><td class="n">0</td><td class="n">0%</td></tr>
+      <tr><td>Só ruído</td><td class="n">36</td><td class="n">0</td><td class="n">0%</td></tr>
+      <tr><td>Só deslocamento</td><td class="n">96</td><td class="n">22</td><td class="n">22,9%</td></tr>
+      <tr><td>Deslocamento com ruído</td><td class="n">36</td><td class="n">1</td><td class="n">2,8%</td></tr>
+      <tr class="destaque"><td>Total</td><td class="n">180</td><td class="n">23</td><td class="n">12,8%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Todos os 23 erros caíram em instâncias deslocadas, 20 deles em deslocamentos diagonais, em que o símbolo anda 1 pixel na horizontal e 1 na vertical. O ruído sozinho não causou nenhum erro. Nossa hipótese para isso é a diferença de escala entre as duas alterações. O ruído inverte de 1 a 3 pixels, e os que ele acende ficam colados ao símbolo, enquanto a maioria dos que apaga está no contorno do traço. Já 1 pixel de deslocamento muda de 4 a 54 pixels, conforme o símbolo e a direção.</p>
+
+<p>Outro fator é a posição que o treino não viu. Em cada partição, a rede treina com 162 instâncias, e muitas vezes o treino já contém outra instância da mesma classe na mesma posição. Contando partição por partição, 62 instâncias foram testadas sem nenhum exemplo da mesma classe na mesma posição no treino. A J acertou 41 delas (66,1%), contra 116 das 118 restantes (98,3%). Esse resultado é coerente com uma característica da MLP, que não tem invariância à translação embutida: cada pixel é uma entrada separada, com pesos próprios, e um desenho deslocado ativa outras entradas. Diferentemente das redes convolucionais, que aplicam os mesmos pesos em todas as posições da imagem, a MLP só aprende outras posições pelos exemplos e, por isso, generaliza apenas em parte para posições novas.</p>
+
+<p>Nota-se também que a rede pode errar com muita confiança. Em 6 dos 23 erros, a probabilidade atribuída à classe escolhida foi de pelo menos 0,9, como numa seta para cima deslocada 1 pixel para baixo e classificada como mais com 0,969. Cinco desses seis casos são trocas dentro do trio, e os seis ocorreram em posições novas para a classe, de modo que descartar as respostas de baixa probabilidade não os evitaria.</p>
+
+<p>Resta o caso do menu, o único símbolo com erros no próprio conjunto de treino. B e J erram ali as mesmas quatro instâncias, justamente as versões do menu deslocadas 1 pixel para cima. As probabilidades dadas às respostas erradas ficam entre 0,29 e 0,61, o que indica dúvida da rede. Na J, essas instâncias aparecem no próprio log; na B, chegamos a elas aplicando os pesos impressos no log às linhas do ARFF. Dobrar as épocas de 500 (B) para 1.000 (J) não corrigiu nenhum desses erros. O padrão, ainda assim, não parece impossível de aprender, pois as outras oito configurações acertam todo o treino, inclusive a I, também com 20 neurônios.</p>
+
+<h3>4.5. Overfitting e underfitting</h3>
+
+<p>Para avaliar a capacidade de generalização das redes, comparamos o acerto no conjunto de treino com o acerto na validação cruzada. Uma distância grande entre os dois pode indicar overfitting, isto é, o ajuste a particularidades dos exemplos de treino que não se repetem em casos novos. Já um acerto baixo no próprio treino indicaria underfitting. A Tabela 10 mostra essa comparação, com a diferença em pontos percentuais (p.p.) e em instâncias.</p>
+
+<div class="tab">
+  <p class="legenda">Tabela 10. Diferença entre o acerto no training set e na validação cruzada</p>
+  <table>
+    <thead><tr><th>Config.</th><th class="n">Training set (%)</th><th class="n">Validação cruzada (%)</th><th class="n">Diferença (p.p.)</th><th class="n">Diferença (instâncias)</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td class="n">100,0</td><td class="n">83,9</td><td class="n">16,1</td><td class="n">29</td></tr>
+      <tr><td>B</td><td class="n">97,8</td><td class="n">87,8</td><td class="n">10,0</td><td class="n">18</td></tr>
+      <tr><td>C</td><td class="n">100,0</td><td class="n">86,7</td><td class="n">13,3</td><td class="n">24</td></tr>
+      <tr><td>D</td><td class="n">100,0</td><td class="n">82,8</td><td class="n">17,2</td><td class="n">31</td></tr>
+      <tr><td>E</td><td class="n">100,0</td><td class="n">81,7</td><td class="n">18,3</td><td class="n">33</td></tr>
+      <tr><td>F</td><td class="n">100,0</td><td class="n">82,2</td><td class="n">17,8</td><td class="n">32</td></tr>
+      <tr><td>G</td><td class="n">100,0</td><td class="n">83,3</td><td class="n">16,7</td><td class="n">30</td></tr>
+      <tr><td>H</td><td class="n">100,0</td><td class="n">83,3</td><td class="n">16,7</td><td class="n">30</td></tr>
+      <tr><td>I</td><td class="n">100,0</td><td class="n">85,0</td><td class="n">15,0</td><td class="n">27</td></tr>
+      <tr><td>J</td><td class="n">97,8</td><td class="n">87,2</td><td class="n">10,6</td><td class="n">19</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Observa-se que o acerto no treino supera o da validação cruzada nas dez configurações, por 18 a 33 instâncias (10,0 a 18,3 p.p.). As menores diferenças são as de B e J, que erram 4 instâncias de menu no treino, mas são as que mais acertam na validação cruzada. A maior é a da E, que acerta as 180 instâncias no treino e só 147 na validação cruzada.</p>
+
+<p>Não houve underfitting: todas as configurações acertam pelo menos 176 das 180 instâncias no treino, e oito delas acertam as 180. Mesmo a G, treinada por apenas 100 épocas, já classifica corretamente todo o conjunto de treino. Não testamos redes com menos de 10 neurônios nem treinos mais curtos, faixa em que esse comportamento costuma aparecer.</p>
+
+<p>O sinal clássico de overfitting, em que mais épocas seguem reduzindo o erro no treino enquanto o erro no teste volta a subir, também não aparece. As configurações G, A e H diferem apenas no número de épocas (100, 500 e 1.000) e acertam 150, 151 e 150 instâncias na validação cruzada. De G para H, o RMSE no treino cai de 0,037 para 0,010, enquanto o da validação cruzada fica em 0,152 e 0,153. Há diferença entre treino e teste, mas treinar por mais tempo não piorou o desempenho em instâncias novas.</p>
+
+<p>Na J, essa diferença vem sobretudo das posições que a rede não viu no treino. Como as predições dessa configuração vêm separadas por dobra, identificamos 62 instâncias testadas sem nenhum exemplo da mesma classe na mesma posição no treino da dobra. A J acertou 41 delas (66,1%) e 116 das 118 restantes (98,3%), sem errar nenhum dos 12 originais nem das 36 instâncias só com ruído. Isso é coerente com a estrutura da MLP, que não tem invariância à translação embutida. Cada pixel é uma entrada independente e o desenho deslocado ativa outras entradas, de modo que a rede generaliza só em parte para posições novas.</p>
+
+<p>O tamanho das redes também é compatível com essa diferença. Contando os limiares, há 1.582 pesos na rede de 10 neurônios, 3.152 na de 20 e 3.242 na de duas camadas ocultas (20 e 10). Como cada dobra da validação cruzada treina com 162 instâncias, isso dá de 9,8 a 20,0 pesos por exemplo. Essa folga permite à rede ajustar-se a particularidades de cada exemplo, mas nossos experimentos não isolam o efeito, pois não incluíram redes menores nem conjunto de validação.</p>
+
+<h3>4.6. Comparação entre os métodos de validação</h3>
+
+<p>Os três métodos de validação medem coisas distintas e, por isso, ordenaram as configurações de formas diferentes. A avaliação no conjunto de treino é otimista, já que usa as mesmas instâncias do ajuste dos pesos. Aqui, ela quase não separa as configurações: oito das dez chegam a 100%, e as duas que não chegam, B e J, ficam entre as melhores nos outros dois métodos.</p>
+
+<p>A divisão percentual testou 61 instâncias, de 2 a 7 por classe, num único sorteio, o mesmo para todas as configurações. A ordem muda bastante nesse teste: a D, primeira na divisão percentual com 54 de 61 acertos, é só a oitava na validação cruzada, com 149 de 180. A C faz o caminho inverso, terceira na validação cruzada com 156 acertos e última na divisão percentual com 46. Na divisão percentual, a D supera a B por 2 instâncias; na validação cruzada, fica 9 atrás.</p>
+
+<p>Parte dessa instabilidade vem da resolução de cada método: uma instância vale 0,56 ponto percentual na validação cruzada e 1,64 na divisão percentual. Como ordem de grandeza, o erro-padrão de uma taxa próxima de 85% equivale a cerca de 4,8 instâncias na validação cruzada. Esse valor mede a oscilação de uma taxa isolada, não a da diferença entre duas, e com uma única semente diferenças de poucas instâncias não podem ser testadas. Para testá-las, seria preciso aplicar o teste de McNemar às predições de cada par de configurações ou usar o Experimenter do Weka com repetições.</p>
+
+<p>Por esses motivos, adotamos a validação cruzada como referência. Ela testa cada uma das 180 instâncias uma única vez, sempre com um modelo que não a viu no treino. A diferença medida entre classificadores varia com a escolha dos conjuntos de teste e de treino e com a aleatoriedade interna do algoritmo, como os pesos iniciais da rede [Dietterich 1998]. Uma única divisão percentual fica exposta a todas essas fontes de variação, enquanto a validação cruzada ao menos dilui a que vem da escolha do teste. Mesmo nela, B (158 acertos) e J (157) ficam praticamente empatadas.</p>
+
+<h3>4.7. Comparação com um classificador de referência</h3>
+
+<p>Um classificador de referência ajuda a medir o que a MLP acrescenta. O ZeroR ignora os pixels e responde sempre a classe mais frequente. Com 12 classes de 15 instâncias cada, ele acertaria 15 das 180 no conjunto completo (8,3%), o mesmo que sortear um símbolo. Mesmo a pior MLP, a E, com 147 acertos na validação cruzada, fica muito acima disso.</p>
+
+<h2>5. Desafios e limitações</h2>
+
+<h3>5.1. Desafios encontrados</h3>
+
+<p>O primeiro desafio foi montar o conjunto de dados com variações controladas. Desenhamos os 12 símbolos num núcleo de cerca de 8 × 8 pixels dentro da matriz de 12 × 12, para que um deslocamento de 1 pixel não cortasse o desenho. A partir de cada original, geramos as mesmas 14 variações: oito deslocamentos, três versões só com ruído e três com deslocamento e ruído. Antes de cada linha de dados do arquivo ARFF, registramos num comentário o nome da instância, o deslocamento horizontal e vertical e o número de pixels de ruído. Esse registro tomou tempo, mas foi o que nos permitiu relacionar cada erro da configuração J ao tipo de variação da instância.</p>
+
+<p>Escolher a métrica que orientaria as decisões foi o segundo desafio. Na divisão percentual, o acerto variou de 75,4% (C, 46 de 61) a 88,5% (D, 54 de 61). Por esse critério, a melhor seria a D, apenas a oitava na validação cruzada. Como esse resultado dependia de um único sorteio de 61 instâncias, adotamos a validação cruzada como referência, pelos motivos discutidos na Seção 4.6.</p>
+
+<p>Também foi preciso manter os testes comparáveis entre si. Usamos sempre o mesmo arquivo de dados, a mesma semente do MultilayerPerceptron e as mesmas partições do Explorer na validação cruzada e na divisão percentual. Cada nova configuração mudava um único parâmetro em relação à A ou, na segunda rodada, à B, de modo que a diferença pudesse ser atribuída a esse parâmetro ou ao acaso.</p>
+
+<p>O último desafio foi interpretar diferenças pequenas sem exagerar o seu significado. Muitas comparações diferem em 1 a 5 instâncias, valores próximos ou abaixo do erro-padrão de cerca de 4,8 instâncias, e seria fácil apontar vencedores que outro sorteio poderia inverter. Preferimos tratar essas diferenças como inconclusivas. A B e a J, por exemplo, ficaram praticamente empatadas, e a vantagem de 20 neurônios sobre 10, repetida em três pares de configurações, ficou registrada só como indício.</p>
+
+<h3>5.2. Limitações</h3>
+
+<p>A limitação mais séria é o uso de uma única semente. Cada configuração foi treinada uma só vez, com os mesmos pesos iniciais e a mesma ordem de apresentação dos exemplos, e avaliada num único conjunto de partições. Não temos, portanto, uma medida de quanto cada acerto varia entre execuções, e as diferenças de poucas instâncias não puderam ser testadas estatisticamente.</p>
+
+<p>O conjunto de dados também restringe as conclusões. Com 15 instâncias por classe, ficamos no limite inferior da faixa de 15 a 20 recomendada pelo enunciado. Os deslocamentos são de no máximo 1 pixel e o ruído altera de 1 a 3 dos 144 pixels (até 2,1% da matriz), o que testa pouco a robustez da rede. A J não errou nenhuma das 36 instâncias só com ruído, mas isso pouco diz sobre ruídos mais fortes. Além disso, cinco das nove posições possíveis aparecem uma única vez por classe, e é nelas que se concentram os erros da J (20 dos 23 na validação cruzada).</p>
+
+<p>Testamos só dois valores de momentum, 0,2 e 0,5, o segundo apenas sobre a configuração base, e nenhuma rede com menos de 10 ou mais de 20 neurônios na camada oculta. A única rede com duas camadas ocultas, a C, foi testada uma vez. Com uma variação tão estreita dos hiperparâmetros, não sabemos se haveria resultados melhores fora dessa faixa, e nenhuma configuração chegou a mostrar underfitting.</p>
+
+<p>Outra limitação está nos registros dos experimentos. Só os logs de validação cruzada e de training set da configuração J trazem a predição de cada instância, pois só neles a opção Output predictions estava ativada. Nas demais configurações, as matrizes de confusão mostram quantas instâncias de cada classe foram trocadas, mas não quais. Por isso, a análise por posição não vista vale apenas para a J.</p>
+
+<p>Por fim, a própria MLP tem um limite diante deste problema: ela não tem invariância à translação embutida. Cada pixel entra na rede como um atributo independente, e nada na arquitetura faz o símbolo deslocado ser tratado como o mesmo padrão. A generalização para posições novas depende, assim, do que a rede extrai dos exemplos, e no nosso caso foi apenas parcial. Nas redes convolucionais, o compartilhamento de pesos torna a convolução equivariante à translação, e o pooling acrescenta alguma invariância a pequenos deslocamentos [LeCun et al. 1998]. Como 21 dos 23 erros da J na validação cruzada vieram de posições sem exemplo no treino, esse tipo de arquitetura é uma alternativa natural para atacar a principal fonte de erro que observamos.</p>
+
+<h2>6. Conclusão</h2>
+
+<p>Este trabalho teve como objetivo construir um conjunto de dados de símbolos de interface gráfica e avaliar, no Weka, redes neurais MLP treinadas para reconhecê-los. Para isso, geramos 180 instâncias de 12 símbolos e testamos 10 configurações da rede pelos três métodos de validação. Na validação cruzada, todas as configurações acertaram mais de 80% das 180 instâncias.</p>
+
+<p>Nesse método, a configuração B, com 20 neurônios em uma camada oculta, foi a que mais acertou: 158 das 180 instâncias, ou 87,8%. A J, que repete a B com 1.000 épocas, acertou 157, uma instância a menos, e as duas ficam praticamente empatadas. A pior foi a E, com 147 acertos (81,7%), 11 a menos que a B. A topologia teve o maior efeito: passar de 10 para 20 neurônios (de A para B) elevou o acerto de 151 para 158 instâncias, 7 a mais. Já as mudanças de taxa de aprendizado, de momentum e de número de épocas feitas sobre a A alteraram o acerto em 1 a 4 instâncias.</p>
+
+<p>Os três métodos de validação não serviram igualmente para comparar as configurações. No conjunto de treino, 8 das 10 acertaram as 180 instâncias e as outras duas, B e J, acertaram 176, justamente as melhores na validação cruzada. Esse acerto supera o da validação cruzada em 18 a 33 instâncias, mas mais épocas não pioraram o teste. G, A e H, com 100, 500 e 1.000 épocas, acertaram 150, 151 e 150 instâncias. A divisão percentual testa só 61 instâncias, num único sorteio, e por isso oscila: a D foi a primeira nela, com 54 das 61, e apenas a oitava na validação cruzada. A validação cruzada, que testa cada uma das 180 instâncias uma vez, foi então a nossa referência.</p>
+
+<p>Somadas as 10 validações cruzadas, as classes seta para cima, seta para baixo e mais concentraram 146 dos 281 erros, cerca de 52%. Uma explicação provável é a haste central que os três símbolos compartilham, mas ela tem limites, pois stop e record dividem ainda mais pixels e quase não foram confundidos. O outro padrão está nos deslocamentos para posições não vistas no treino. Na validação cruzada da J, a única com a predição de cada instância registrada, 62 instâncias foram testadas sem exemplo do mesmo símbolo na mesma posição no treino. A rede acertou 41 delas, contra 116 das 118 restantes. Isso é coerente com a ausência de invariância à translação embutida na MLP, que generaliza só em parte para posições novas.</p>
+
+<p>Com o trabalho, aprendemos que a escolha do método de validação faz parte da modelagem, pois pode mudar a ordem das configurações. Aprendemos também que o conjunto de dados pesa tanto quanto os parâmetros da rede: a maior parte dos erros da J caiu em posições que o treino não cobria. Mudar um parâmetro de cada vez e anotar cada variação no arquivo ARFF nos permitiu rastrear essas causas.</p>
+
+<p>A primeira limitação está no conjunto de dados: as variações são pequenas e iguais nos 12 símbolos, e o ruído de 1 a 3 pixels testa pouco a robustez da rede. A segunda está na avaliação: com uma única semente, diferenças de poucas instâncias não puderam ser testadas, e o erro-padrão de cerca de 4,8 instâncias vale só como ordem de grandeza.</p>
+
+<p>Como trabalhos futuros, sugerimos ampliar o conjunto de dados, com mais instâncias por classe, deslocamentos maiores e ruído mais forte, e testar valores maiores de momentum, como 0,8 e 0,9. Também seria útil repetir as configurações com várias sementes ou no Experimenter do Weka e aplicar o teste de McNemar, que compara duas configurações instância por instância. Outro caminho é avaliar redes convolucionais, que compartilham pesos entre as posições da imagem e lidam melhor com pequenos deslocamentos.</p>
+
+<h2>Referências</h2>
+
+<div class="refs">
+<p>Cohen, J. (1960). A coefficient of agreement for nominal scales. <i>Educational and Psychological Measurement</i>, 20(1):37–46.</p>
+<p>Dietterich, T. G. (1998). Approximate statistical tests for comparing supervised classification learning algorithms. <i>Neural Computation</i>, 10(7):1895–1923.</p>
+<p>Haykin, S. (2009). <i>Neural Networks and Learning Machines</i>. Pearson, Upper Saddle River, 3rd edition.</p>
+<p>Kohavi, R. (1995). A study of cross-validation and bootstrap for accuracy estimation and model selection. In <i>Proceedings of the 14th International Joint Conference on Artificial Intelligence (IJCAI)</i>, pages 1137–1145.</p>
+<p>LeCun, Y., Bottou, L., Bengio, Y., and Haffner, P. (1998). Gradient-based learning applied to document recognition. <i>Proceedings of the IEEE</i>, 86(11):2278–2324.</p>
+<p>Rumelhart, D. E., Hinton, G. E., and Williams, R. J. (1986). Learning representations by back-propagating errors. <i>Nature</i>, 323(6088):533–536.</p>
+<p>Witten, I. H., Frank, E., Hall, M. A., and Pal, C. J. (2016). <i>Data Mining: Practical Machine Learning Tools and Techniques</i>. Morgan Kaufmann, Cambridge, 4th edition.</p>
+</div>
+
+</body>
+</html>
