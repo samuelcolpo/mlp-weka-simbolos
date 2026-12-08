@@ -60,9 +60,9 @@
 
 <p>Ícones de interface gráfica, como os botões de play, pause e stop de um reprodutor de mídia, são símbolos pequenos e de traço simples, que o usuário reconhece num relance. Para um sistema computacional, identificá-los é um problema clássico de reconhecimento de padrões visuais: a partir dos pixels de uma imagem, decidir a que classe ela pertence. A dificuldade está nas variações, pois o mesmo símbolo pode aparecer um pouco deslocado ou com alguns pixels trocados. O classificador precisa reconhecê-lo mesmo assim, sem confundir símbolos que se parecem entre si.</p>
 
-<p>Entre as abordagens tradicionais para esse tipo de tarefa estão as redes neurais artificiais, e o perceptron multicamadas (multilayer perceptron, MLP) é um de seus modelos clássicos [Haykin 2009]. A MLP organiza neurônios artificiais em camadas ligadas por pesos, que são ajustados a partir de exemplos rotulados. Esse ajuste costuma usar o algoritmo de retropropagação do erro (backpropagation) [Rumelhart et al. 1986]. Como a entrada da rede é um vetor de atributos numéricos, um símbolo desenhado numa matriz de pixels pode ser apresentado a ela diretamente, com um atributo para cada pixel.</p>
+<p>Entre as abordagens tradicionais para esse tipo de tarefa estão as redes neurais artificiais, e o perceptron multicamadas (multilayer perceptron, MLP) é um de seus modelos clássicos. A MLP organiza neurônios artificiais em camadas ligadas por pesos, que são ajustados a partir de exemplos rotulados. Esse ajuste costuma usar o algoritmo de retropropagação do erro (backpropagation). Como a entrada da rede é um vetor de atributos numéricos, um símbolo desenhado numa matriz de pixels pode ser apresentado a ela diretamente, com um atributo para cada pixel.</p>
 
-<p>Este relatório apresenta o trabalho do grupo na disciplina de Inteligência Artificial, ministrada pelo Prof. Denilson Rodrigues da Silva, que teve como tema o reconhecimento de símbolos de controles de interface e de navegação. O enunciado propõe percorrer as etapas de um projeto com redes neurais em três frentes. A primeira é construir um conjunto de dados (dataset) próprio, com os símbolos desenhados em matrizes de pelo menos 10 × 10 pixels, em que 1 indica pixel aceso e −1, fundo. Esse conjunto deve incluir variações intencionais de posição e de ruído. A segunda é experimentar, no Weka [Witten et al. 2016], diferentes topologias e parâmetros de treino da MLP. A terceira é validar os modelos com três métodos: o próprio conjunto de treino (training set), a validação cruzada (cross-validation) e a divisão percentual (percentage split).</p>
+<p>Este relatório apresenta o trabalho do grupo na disciplina de Inteligência Artificial, ministrada pelo Prof. Denilson Rodrigues da Silva, que teve como tema o reconhecimento de símbolos de controles de interface e de navegação. O enunciado propõe percorrer as etapas de um projeto com redes neurais em três frentes. A primeira é construir um conjunto de dados (dataset) próprio, com os símbolos desenhados em matrizes de pelo menos 10 × 10 pixels, em que 1 indica pixel aceso e −1, fundo. Esse conjunto deve incluir variações intencionais de posição e de ruído. A segunda é experimentar, no Weka, diferentes topologias e parâmetros de treino da MLP. A terceira é validar os modelos com três métodos: o próprio conjunto de treino (training set), a validação cruzada (cross-validation) e a divisão percentual (percentage split).</p>
 
 <p>Seguindo essa proposta, desenhamos em matrizes 12 × 12 os 12 símbolos sugeridos no enunciado: play, pause, stop, record, seta para cima, seta para baixo, mais, menos, fechar, confirmar, menu e alto-falante. Para cada um, geramos 15 instâncias: o desenho original e 14 variações com deslocamento, ruído ou ambos. No Weka, treinamos 10 configurações da rede, mudando um parâmetro de cada vez, e avaliamos cada uma pelos três métodos. O enunciado pede ainda a leitura da matriz de confusão do melhor modelo e uma reflexão sobre sobreajuste (overfitting) e subajuste (underfitting), que discutimos junto com a confiabilidade das diferenças entre configurações.</p>
 
@@ -83,13 +83,13 @@
 
 <h3>2.1. Redes neurais artificiais e o perceptron multicamadas</h3>
 
-<p>Uma rede neural artificial é formada por unidades simples de processamento, os neurônios, ligadas por conexões com pesos ajustáveis. Cada neurônio multiplica as entradas pelos pesos e soma o resultado a um termo próprio, o bias ou limiar, que desloca o ponto em que ele passa a dar valores altos. Esse total, o potencial de ativação, passa por uma função de ativação, que define a saída do neurônio [Haykin 2009].</p>
+<p>Uma rede neural artificial é formada por unidades simples de processamento, os neurônios, ligadas por conexões com pesos ajustáveis. Cada neurônio multiplica as entradas pelos pesos e soma o resultado a um termo próprio, o bias ou limiar, que desloca o ponto em que ele passa a dar valores altos. Esse total, o potencial de ativação, passa por uma função de ativação, que define a saída do neurônio.</p>
 
 <p>Nas nossas redes, os neurônios ocultos e os de saída usam a sigmoide logística, <i>f</i>(<i>v</i>) = 1 / (1 + exp(−<i>v</i>)), que leva qualquer valor de <i>v</i> para o intervalo entre 0 e 1. Por ser derivável, essa função permite calcular o gradiente do erro usado no treino. No log do Weka, esses neurônios aparecem como Sigmoid Node, e o bias, como Threshold.</p>
 
 <p>Uma única camada de neurônios só resolve problemas linearmente separáveis, limitação conhecida do perceptron simples. O perceptron multicamadas (multilayer perceptron, MLP) contorna esse limite organizando os neurônios em camadas sucessivas. A camada de entrada apenas distribui os atributos, ao menos uma camada oculta (hidden layer) os combina de forma não linear, e a camada de saída produz a resposta. Cada neurônio recebe as saídas de todos os neurônios da camada anterior.</p>
 
-<p>Como cada pixel ocupa uma entrada fixa, ligada à camada oculta por pesos próprios, a MLP não tem invariância à translação embutida: o mesmo desenho deslocado em um pixel ativa outras entradas. A rede depende dos exemplos de treino para reconhecer o símbolo em outras posições, e a generalização para posições não vistas tende a ser apenas parcial. As redes convolucionais lidam melhor com deslocamentos porque aplicam os mesmos pesos em todas as posições da imagem [LeCun et al. 1998].</p>
+<p>Como cada pixel ocupa uma entrada fixa, ligada à camada oculta por pesos próprios, a MLP não tem invariância à translação embutida: o mesmo desenho deslocado em um pixel ativa outras entradas. A rede depende dos exemplos de treino para reconhecer o símbolo em outras posições, e a generalização para posições não vistas tende a ser apenas parcial. As redes convolucionais lidam melhor com deslocamentos porque aplicam os mesmos pesos em todas as posições da imagem.</p>
 
 <p>Na nossa rede, a camada de entrada tem 144 neurônios, um por pixel das matrizes 12 × 12 do conjunto de dados (dataset), e a de saída tem 12, um por símbolo. Entre elas, testamos na opção hiddenLayers uma camada oculta de 10 ou de 20 neurônios e, numa das configurações, duas camadas, de 20 e de 10. No treino, o alvo é 1 na saída do símbolo correto e 0 nas demais. Na classificação, o Weka divide as saídas pela soma delas, para que somem 1, e escolhe a classe do neurônio de saída mais ativado.</p>
 
@@ -102,7 +102,7 @@
 
 <h3>2.2. Treinamento por retropropagação do erro</h3>
 
-<p>Treinar a MLP é uma tarefa supervisionada: para cada exemplo, a rede calcula as saídas camada por camada e as compara com o alvo. A diferença entre saídas e alvos define o erro, em geral medido pela soma dos quadrados dessas diferenças. Para reduzi-lo, o Weka usa a retropropagação do erro (backpropagation) [Rumelhart et al. 1986].</p>
+<p>Treinar a MLP é uma tarefa supervisionada: para cada exemplo, a rede calcula as saídas camada por camada e as compara com o alvo. A diferença entre saídas e alvos define o erro, em geral medido pela soma dos quadrados dessas diferenças. Para reduzi-lo, o Weka usa a retropropagação do erro (backpropagation).</p>
 
 <p>O algoritmo segue o gradiente descendente: cada peso é corrigido no sentido oposto ao gradiente do erro, a direção em que o erro diminui. Nos neurônios de saída, o gradiente vem da comparação direta com o alvo. Os ocultos não têm alvo próprio, e o seu gradiente é obtido a partir do erro propagado de trás para a frente, da saída à entrada, pela regra da cadeia.</p>
 
@@ -122,13 +122,13 @@
 
 <p>No primeiro, a rede é treinada e testada nas mesmas 180 instâncias. O resultado mostra quanto ela aprendeu dos próprios exemplos e denuncia uma rede incapaz de aprender até o treino. A estimativa, porém, é otimista e não mede generalização: uma rede ajustada demais pode chegar a 100% e errar bastante em dados novos.</p>
 
-<p>Na validação cruzada com 10 partições (folds), as 180 instâncias formam 10 grupos de 18. Em cada rodada, uma rede nova é treinada com 162 instâncias e testada nas 18 restantes, de modo que cada instância é testada uma vez, por uma rede que não a viu. A divisão é estratificada: cada partição mantém a proporção das classes, com 1 ou 2 instâncias de cada símbolo. Essa variante é indicada para escolher entre modelos, porque equilibra viés e variância [Kohavi 1995]. Sua vantagem é que todas as instâncias passam pelo teste, o que reduz a dependência de um único sorteio. Em contrapartida, os conjuntos de treino das 10 rodadas se sobrepõem, e os resultados não são independentes, o que dificulta medir a variabilidade da estimativa.</p>
+<p>Na validação cruzada com 10 partições (folds), as 180 instâncias formam 10 grupos de 18. Em cada rodada, uma rede nova é treinada com 162 instâncias e testada nas 18 restantes, de modo que cada instância é testada uma vez, por uma rede que não a viu. A divisão é estratificada: cada partição mantém a proporção das classes, com 1 ou 2 instâncias de cada símbolo. Essa variante é indicada para escolher entre modelos, porque equilibra viés e variância. Sua vantagem é que todas as instâncias passam pelo teste, o que reduz a dependência de um único sorteio. Em contrapartida, os conjuntos de treino das 10 rodadas se sobrepõem, e os resultados não são independentes, o que dificulta medir a variabilidade da estimativa.</p>
 
 <p>A terceira opção, a divisão percentual de 66%, embaralha as instâncias, treina uma única rede com 119 delas e a testa nas 61 restantes. Para que haja embaralhamento, a opção Preserve order for % Split precisa ficar desmarcada. Marcada, ela faria do teste as 61 últimas linhas do arquivo, que no nosso conjunto, organizado em blocos por símbolo, cobrem só cinco símbolos. É o método mais simples e rápido, e o mais próximo do uso real da rede.</p>
 
 <p>O risco está no tamanho e no acaso da amostra: com 61 instâncias de teste, cada uma vale cerca de 1,64 ponto percentual, contra 0,56 ponto na validação cruzada. Como a divisão não é estratificada, nosso teste tem de 2 a 7 instâncias por símbolo, e um único erro pesa muito no acerto de uma classe. Com um conjunto tão pequeno, o ideal seria repetir a divisão com outros sorteios.</p>
 
-<p>Ao mantermos a semente padrão do sorteio no Explorer, avaliamos todas as configurações nas mesmas partições, o que torna a comparação pareada. Ainda assim, diferenças pequenas podem vir do acaso. Para algoritmos executados uma única vez, o teste indicado é o de McNemar, que usa a predição de cada instância nos dois classificadores [Dietterich 1998]. A Figura 2 resume a divisão das 180 instâncias em cada método.</p>
+<p>Ao mantermos a semente padrão do sorteio no Explorer, avaliamos todas as configurações nas mesmas partições, o que torna a comparação pareada. Ainda assim, diferenças pequenas podem vir do acaso. Para algoritmos executados uma única vez, o teste indicado é o de McNemar, que usa a predição de cada instância nos dois classificadores. A Figura 2 resume a divisão das 180 instâncias em cada método.</p>
 
 <div class="fig">
   <img src="figuras/figura2-validacao.png" style="width:92%" alt="">
@@ -137,9 +137,9 @@
 
 <h3>2.4. Métricas de avaliação</h3>
 
-<p>A métrica mais direta é a taxa de acerto, a proporção de instâncias de teste classificadas corretamente (Correctly Classified Instances, no Weka). Como referência, o ZeroR, classificador mais simples do Weka, responde sempre a classe mais frequente no treino [Witten et al. 2016]. Com 15 instâncias de cada símbolo, ele acertaria 15 das 180 instâncias, ou 8,3%.</p>
+<p>A métrica mais direta é a taxa de acerto, a proporção de instâncias de teste classificadas corretamente (Correctly Classified Instances, no Weka). Como referência, o ZeroR, classificador mais simples do Weka, responde sempre a classe mais frequente no treino. Com 15 instâncias de cada símbolo, ele acertaria 15 das 180 instâncias, ou 8,3%.</p>
 
-<p>A estatística kappa mede a concordância entre as respostas do classificador e as classes reais, descontado o acaso [Cohen 1960]. Seu cálculo é <i>κ</i> = (<i>P</i><sub>o</sub> − <i>P</i><sub>e</sub>) / (1 − <i>P</i><sub>e</sub>), em que <i>P</i><sub>o</sub> é a proporção de acertos e <i>P</i><sub>e</sub>, a esperada ao acaso, obtida dos totais de linhas e colunas da matriz de confusão. O valor 1 indica concordância perfeita, e 0, desempenho de acaso. Com classes reais equilibradas, como nas 180 instâncias da validação cruzada, <i>P</i><sub>e</sub> vale 1/12, e um acerto de 87,8% (158 das 180) dá kappa de 0,8667.</p>
+<p>A estatística kappa mede a concordância entre as respostas do classificador e as classes reais, descontado o acaso. Seu cálculo é <i>κ</i> = (<i>P</i><sub>o</sub> − <i>P</i><sub>e</sub>) / (1 − <i>P</i><sub>e</sub>), em que <i>P</i><sub>o</sub> é a proporção de acertos e <i>P</i><sub>e</sub>, a esperada ao acaso, obtida dos totais de linhas e colunas da matriz de confusão. O valor 1 indica concordância perfeita, e 0, desempenho de acaso. Com classes reais equilibradas, como nas 180 instâncias da validação cruzada, <i>P</i><sub>e</sub> vale 1/12, e um acerto de 87,8% (158 das 180) dá kappa de 0,8667.</p>
 
 <p>O erro absoluto médio (MAE, mean absolute error) e a raiz do erro quadrático médio (RMSE, root mean squared error) comparam as 12 probabilidades dadas pela rede a cada instância com o alvo, 1 na classe real e 0 nas demais. O MAE é a média das diferenças absolutas, e o RMSE, a raiz da média dos quadrados, que pesa mais os erros grandes. Nos dois, o ideal é 0, e, por medirem também a confiança da rede, podem mudar sem que mude o número de acertos.</p>
 
@@ -175,7 +175,7 @@
   <p class="legenda">Figura 4. Linearização da matriz nos atributos do ARFF</p>
 </div>
 
-<p>Com a linearização, a rede recebe cada pixel como uma entrada independente, sem saber, por exemplo, que o pixel13 fica logo abaixo do pixel1. Por isso, a MLP não tem invariância à translação embutida, ao contrário das redes convolucionais, cujo compartilhamento de pesos favorece esse tipo de invariância [LeCun et al. 1998]. Para a nossa rede, o mesmo símbolo deslocado de 1 pixel é, em boa parte, outro vetor de entrada, daí a inclusão de versões deslocadas no conjunto (Seção 3.3).</p>
+<p>Com a linearização, a rede recebe cada pixel como uma entrada independente, sem saber, por exemplo, que o pixel13 fica logo abaixo do pixel1. Por isso, a MLP não tem invariância à translação embutida, ao contrário das redes convolucionais, cujo compartilhamento de pesos favorece esse tipo de invariância. Para a nossa rede, o mesmo símbolo deslocado de 1 pixel é, em boa parte, outro vetor de entrada, daí a inclusão de versões deslocadas no conjunto (Seção 3.3).</p>
 
 <p>Gravamos as 180 instâncias no arquivo simbolos_ui_12x12_180.arff, no formato de texto lido pelo Weka. A Tabela 1 resume a estrutura do arquivo. As linhas iniciadas por % são comentários, que o Weka ignora e que usamos para anotar cada instância. As instâncias vêm em 12 blocos de 15, na ordem de declaração das classes, o que influenciou a divisão percentual (percentage split) descrita na Seção 3.6.</p>
 
@@ -345,7 +345,7 @@
 
 <p>Observa-se ainda uma tendência nos três pares de configurações que diferem apenas no número de neurônios. Em todos eles, 20 neurônios acertaram mais que 10: +7 instâncias de A para B, +4 de D para I e +7 de H para J. O resultado é sugestivo, mas não conclusivo: a retropropagação do erro (backpropagation) parte de pesos iniciais aleatórios, e cada configuração foi treinada com uma única semente. Na divisão percentual, a tendência não se confirma (+2, −2 e +2).</p>
 
-<p>Como ordem de grandeza, o erro-padrão de uma taxa de acerto perto de 85% em 180 instâncias é de cerca de 2,7 pontos percentuais, ou 4,8 instâncias. Quase todas as diferenças da Tabela 5 ficam perto ou abaixo desse valor. Esse número, contudo, mede a oscilação de uma única taxa, e não a diferença entre duas configurações avaliadas nas mesmas instâncias. Com uma só semente, as diferenças pequenas não podem ser testadas. Para isso, seria preciso aplicar o teste de McNemar, que compara dois classificadores instância por instância, ou repetir a validação cruzada com várias sementes no Experimenter do Weka [Dietterich 1998].</p>
+<p>Como ordem de grandeza, o erro-padrão de uma taxa de acerto perto de 85% em 180 instâncias é de cerca de 2,7 pontos percentuais, ou 4,8 instâncias. Quase todas as diferenças da Tabela 5 ficam perto ou abaixo desse valor. Esse número, contudo, mede a oscilação de uma única taxa, e não a diferença entre duas configurações avaliadas nas mesmas instâncias. Com uma só semente, as diferenças pequenas não podem ser testadas. Para isso, seria preciso aplicar o teste de McNemar, que compara dois classificadores instância por instância, ou repetir a validação cruzada com várias sementes no Experimenter do Weka.</p>
 
 <h3>4.3. Melhor e pior configuração</h3>
 
@@ -503,7 +503,7 @@
 
 <p>Parte dessa instabilidade vem da resolução de cada método: uma instância vale 0,56 ponto percentual na validação cruzada e 1,64 na divisão percentual. Como ordem de grandeza, o erro-padrão de uma taxa próxima de 85% equivale a cerca de 4,8 instâncias na validação cruzada. Esse valor mede a oscilação de uma taxa isolada, não a da diferença entre duas, e com uma única semente diferenças de poucas instâncias não podem ser testadas. Para testá-las, seria preciso aplicar o teste de McNemar às predições de cada par de configurações ou usar o Experimenter do Weka com repetições.</p>
 
-<p>Por esses motivos, adotamos a validação cruzada como referência. Ela testa cada uma das 180 instâncias uma única vez, sempre com um modelo que não a viu no treino. A diferença medida entre classificadores varia com a escolha dos conjuntos de teste e de treino e com a aleatoriedade interna do algoritmo, como os pesos iniciais da rede [Dietterich 1998]. Uma única divisão percentual fica exposta a todas essas fontes de variação, enquanto a validação cruzada ao menos dilui a que vem da escolha do teste. Mesmo nela, B (158 acertos) e J (157) ficam praticamente empatadas.</p>
+<p>Por esses motivos, adotamos a validação cruzada como referência. Ela testa cada uma das 180 instâncias uma única vez, sempre com um modelo que não a viu no treino. A diferença medida entre classificadores varia com a escolha dos conjuntos de teste e de treino e com a aleatoriedade interna do algoritmo, como os pesos iniciais da rede. Uma única divisão percentual fica exposta a todas essas fontes de variação, enquanto a validação cruzada ao menos dilui a que vem da escolha do teste. Mesmo nela, B (158 acertos) e J (157) ficam praticamente empatadas.</p>
 
 <h3>4.7. Comparação com um classificador de referência</h3>
 
@@ -531,7 +531,7 @@
 
 <p>Outra limitação está nos registros dos experimentos. Só os logs de validação cruzada e de training set da configuração J trazem a predição de cada instância, pois só neles a opção Output predictions estava ativada. Nas demais configurações, as matrizes de confusão mostram quantas instâncias de cada classe foram trocadas, mas não quais. Por isso, a análise por posição não vista vale apenas para a J.</p>
 
-<p>Por fim, a própria MLP tem um limite diante deste problema: ela não tem invariância à translação embutida. Cada pixel entra na rede como um atributo independente, e nada na arquitetura faz o símbolo deslocado ser tratado como o mesmo padrão. A generalização para posições novas depende, assim, do que a rede extrai dos exemplos, e no nosso caso foi apenas parcial. Nas redes convolucionais, o compartilhamento de pesos torna a convolução equivariante à translação, e o pooling acrescenta alguma invariância a pequenos deslocamentos [LeCun et al. 1998]. Como 21 dos 23 erros da J na validação cruzada vieram de posições sem exemplo no treino, esse tipo de arquitetura é uma alternativa natural para atacar a principal fonte de erro que observamos.</p>
+<p>Por fim, a própria MLP tem um limite diante deste problema: ela não tem invariância à translação embutida. Cada pixel entra na rede como um atributo independente, e nada na arquitetura faz o símbolo deslocado ser tratado como o mesmo padrão. A generalização para posições novas depende, assim, do que a rede extrai dos exemplos, e no nosso caso foi apenas parcial. Nas redes convolucionais, o compartilhamento de pesos torna a convolução equivariante à translação, e o pooling acrescenta alguma invariância a pequenos deslocamentos. Como 21 dos 23 erros da J na validação cruzada vieram de posições sem exemplo no treino, esse tipo de arquitetura é uma alternativa natural para atacar a principal fonte de erro que observamos.</p>
 
 <h2>6. Conclusão</h2>
 
@@ -549,17 +549,6 @@
 
 <p>Como trabalhos futuros, sugerimos ampliar o conjunto de dados, com mais instâncias por classe, deslocamentos maiores e ruído mais forte, e testar valores maiores de momentum, como 0,8 e 0,9. Também seria útil repetir as configurações com várias sementes ou no Experimenter do Weka e aplicar o teste de McNemar, que compara duas configurações instância por instância. Outro caminho é avaliar redes convolucionais, que compartilham pesos entre as posições da imagem e lidam melhor com pequenos deslocamentos.</p>
 
-<h2>Referências</h2>
-
-<div class="refs">
-<p>Cohen, J. (1960). A coefficient of agreement for nominal scales. <i>Educational and Psychological Measurement</i>, 20(1):37–46.</p>
-<p>Dietterich, T. G. (1998). Approximate statistical tests for comparing supervised classification learning algorithms. <i>Neural Computation</i>, 10(7):1895–1923.</p>
-<p>Haykin, S. (2009). <i>Neural Networks and Learning Machines</i>. Pearson, Upper Saddle River, 3rd edition.</p>
-<p>Kohavi, R. (1995). A study of cross-validation and bootstrap for accuracy estimation and model selection. In <i>Proceedings of the 14th International Joint Conference on Artificial Intelligence (IJCAI)</i>, pages 1137–1145.</p>
-<p>LeCun, Y., Bottou, L., Bengio, Y., and Haffner, P. (1998). Gradient-based learning applied to document recognition. <i>Proceedings of the IEEE</i>, 86(11):2278–2324.</p>
-<p>Rumelhart, D. E., Hinton, G. E., and Williams, R. J. (1986). Learning representations by back-propagating errors. <i>Nature</i>, 323(6088):533–536.</p>
-<p>Witten, I. H., Frank, E., Hall, M. A., and Pal, C. J. (2016). <i>Data Mining: Practical Machine Learning Tools and Techniques</i>. Morgan Kaufmann, Cambridge, 4th edition.</p>
-</div>
 
 </body>
 </html>
